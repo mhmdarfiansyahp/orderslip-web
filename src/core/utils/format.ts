@@ -1,0 +1,41 @@
+const number = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 })
+export const formatNumber = (n: number) => number.format(n)
+export const rupiah = (n: number) => `${n < 0 ? '−' : ''}Rp ${number.format(Math.abs(n))}`
+
+/** "2026-11-21" dibaca sebagai tanggal lokal, bukan UTC. */
+const toDate = (s: string) => new Date(s.length === 10 ? `${s}T00:00:00` : s)
+const date = (options: Intl.DateTimeFormatOptions) => {
+  const f = new Intl.DateTimeFormat('id-ID', options)
+  return (s: string) => f.format(toDate(s))
+}
+export const longDate = date({ day: 'numeric', month: 'long', year: 'numeric' })
+export const shortDate = date({ day: 'numeric', month: 'short', year: 'numeric' })
+export const dateTime = date({
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+})
+export const monthName = (year: number, month: number, style: 'long' | 'short' = 'long') =>
+  new Intl.DateTimeFormat('id-ID', { month: style }).format(new Date(year, month - 1, 1))
+
+/** 12 bulan terakhir, terbaru dulu: value "2026-11". */
+export function recentMonths(now = new Date()) {
+  return Array.from({ length: 12 }, (_, i) => {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1)
+    const [year, month] = [d.getFullYear(), d.getMonth() + 1]
+    return {
+      value: `${year}-${String(month).padStart(2, '0')}`,
+      label: `${monthName(year, month)} ${year}`,
+    }
+  })
+}
+
+export const initials = (name: string) =>
+  name
+    .trim()
+    .split(/\s+/)
+    .slice(-2)
+    .map((w) => w[0]?.toUpperCase() ?? '')
+    .join('')

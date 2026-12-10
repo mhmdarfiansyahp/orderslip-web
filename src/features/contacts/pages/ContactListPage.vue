@@ -1,0 +1,141 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import PageHeader from '@/components/layout/PageHeader.vue'
+import AppButton from '@/components/ui/AppButton.vue'
+import AppTabs from '@/components/ui/AppTabs.vue'
+import DataTable from '@/components/ui/DataTable.vue'
+import EmptyState from '@/components/ui/EmptyState.vue'
+import SearchBox from '@/components/ui/SearchBox.vue'
+import { alertError, alertSuccess, confirmDanger } from '@/composables/useAlert'
+import { useAsync } from '@/composables/useAsync'
+import { errorMessage } from '@/core/api/api-error'
+import { deleteContact, listContacts, updateContact } from '@/services/contact.service'
+import type { Contact } from '@/types/contact'
+import ContactFormDrawer from '../components/ContactFormDrawer.vue'
+import ContactRow from '../components/ContactRow.vue'
+
+const { data, error, loading, showSkeleton, reload } = useAsync(listContacts)
+const contacts = computed(() => data.value ?? [])
+
+const tab = ref('all')
+const search = ref('')
+const filtered = computed(() => {
+  const q = search.value.trim().toLowerCase()
+  const digits = q.replace(/\D/g, '').replace(/^0/, '62')
+  return contacts.value.filter(
+    (c) =>
+      (tab.value === 'all' || c.type === tab.value) &&
+      (c.name.toLowerCase().includes(q) || (!!digits && !!c.whatsAppNumber?.includes(digits))),
+  )
+})
+const tabs = computed(() => {
+  const suppliers = contacts.value.filter((c) => c.type === 'Supplier').length
+  return [
+    { value: 'all', label: 'Semua', count: contacts.value.length },
+    { value: 'Supplier', label: 'Pemasok', count: suppliers },
+    { value: 'Customer', label: 'Pelanggan', count: contacts.value.length - suppliers },
+  ]
+})
+
+const editing = ref<{ contact?: Contact }>()
+function saved(name: string) {
+  editing.value = undefined
+  reload()
+  alertSuccess(`${name} disimpan`)
+}
+
+async function makeDefault(contact: Contact) {
+  try {
+    await updateContact(contact.id, { ...contact, isDefault: true })
+    reload()
+    alertSuccess(`${contact.name} jadi kontak default`)
+  } catch (e) {
+    alertError(errorMessage(e))
+  }
+}
+
+async function remove(contact: Contact) {
+  if (contact.isDefault)
+    return alertError('Kontak default tidak bisa dihapus. Jadikan kontak lain default dulu.')
+  if (
+    !(await confirmDanger(
+      `Hapus ${contact.name}?`,
+      'Nota lama tetap menyimpan nama ini.',
+      'Ya, hapus kontak',
+    ))
+  )
+    return
+  try {
+    await deleteContact(contact.id)
+    reload()
+    alertSuccess(`${contact.name} dihapus`)
+  } catch (e) {
+    alertError(errorMessage(e))
+  }
+}
+</script>
+
+<template>
+  <PageHeader
+    title="Kontak"
+    subtitle="Penerima nota (Kepada Yth.). Nomor WhatsApp dipakai saat membagikan nota dari aplikasi HP."
+  >
+    <AppButton @click="editing = {}">Tambah kontak</AppButton>
+  </PageHeader>
+
+  <DataTable
+    caption="Kontak"
+    :loading="loading && !data"
+    :skeleton="showSkeleton && !data"
+    :error="error"
+    :empty="!filtered.length"
+    @retry="reload"
+  >
+    <template #filters>
+      <AppTabs v-model="tab" label="Tipe kontak" :tabs="tabs" />
+      <SearchBox v-model="search" label="Cari kontak" placeholder="Cari nama atau nomor" />
+    </template>
+    <!-- shortcut: kolom "Belum dibayar" per kontak belum ada, API kontak tidak mengirim totalnya. -->
+    <template #head>
+      <tr class="h-11 text-left">
+        <th scope="col" class="px-page font-normal">Nama kontak</th>
+        <th scope="col" class="px-md font-normal">Tipe</th>
+        <th scope="col" class="px-md font-normal">WhatsApp</th>
+        <th scope="col" class="px-page text-right font-normal">Aksi</th>
+      </tr>
+    </template>
+    <ContactRow
+      v-for="contact in filtered"
+      :key="contact.id"
+      :contact="contact"
+      @make-default="makeDefault(contact)"
+      @edit="editing = { contact }"
+      @remove="remove(contact)"
+    />
+    <template #empty>
+      <EmptyState
+        v-if="!contacts.length"
+        title="Belum ada kontak"
+        description="Tambahkan penerima nota supaya tinggal dipilih saat membuat nota."
+      >
+        <AppButton @click="editing = {}">Tambah kontak</AppButton>
+      </EmptyState>
+      <EmptyState v-else title="Tidak ada kontak yang cocok" description="Coba kata atau tab lain.">
+        <AppButton variant="outline" @click="((search = ''), (tab = 'all'))"
+          >Hapus pencarian</AppButton
+        >
+      </EmptyState>
+    </template>
+    <template #footer>
+      {{ contacts.length }} kontak · kontak default otomatis terpilih di “Kepada Yth.” saat membuat
+      nota baru di aplikasi HP
+    </template>
+  </DataTable>
+
+  <ContactFormDrawer
+    v-if="editing"
+    :contact="editing.contact"
+    @close="editing = undefined"
+    @saved="saved"
+  />
+</template>

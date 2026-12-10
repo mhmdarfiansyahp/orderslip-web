@@ -1,0 +1,177 @@
+[
+  {
+    "id": "warung-makan",
+    "name": "Warung makan / soto",
+    "mode": "OrderToSupplier",
+    "active": true,
+    "items": [
+      {
+        "name": "Babat",
+        "unit": "kg"
+      },
+      {
+        "name": "Paru",
+        "unit": "kg"
+      },
+      {
+        "name": "Tetelan",
+        "unit": "kg"
+      },
+      {
+        "name": "Tulangan",
+        "unit": "kg"
+      },
+      {
+        "name": "Daging",
+        "unit": "kg"
+      },
+      {
+        "name": "Ayam",
+        "unit": "ekor"
+      },
+      {
+        "name": "Sayur",
+        "unit": "ikat"
+      }
+    ]
+  },
+  {
+    "id": "warung-sembako",
+    "name": "Warung sembako",
+    "mode": "OrderToSupplier",
+    "active": true,
+    "items": [
+      {
+        "name": "Beras",
+        "unit": "karung"
+      },
+      {
+        "name": "Minyak",
+        "unit": "dus"
+      },
+      {
+        "name": "Gula",
+        "unit": "kg"
+      },
+      {
+        "name": "Telur",
+        "unit": "kg"
+      },
+      {
+        "name": "Mi instan",
+        "unit": "dus"
+      }
+    ]
+  },
+  {
+    "id": "pedagang-segar",
+    "name": "Pedagang ayam, ikan, sayur",
+    "mode": "InvoiceToCustomer",
+    "active": false,
+    "items": [
+      {
+        "name": "Ayam",
+        "unit": "ekor"
+      },
+      {
+        "name": "Ikan",
+        "unit": "kg"
+      },
+      {
+        "name": "Cabai",
+        "unit": "kg"
+      }
+    ]
+  },
+  {
+    "id": "toko-bangunan",
+    "name": "Toko bangunan",
+    "mode": "InvoiceToCustomer",
+    "active": true,
+    "items": [
+      {
+        "name": "Semen",
+        "unit": "sak"
+      },
+      {
+        "name": "Pasir",
+        "unit": "rit"
+      },
+      {
+        "name": "Besi",
+        "unit": "batang"
+      },
+      {
+        "name": "Cat",
+        "unit": "kaleng"
+      }
+    ]
+  },
+  {
+    "id": "agen-galon",
+    "name": "Agen galon / gas",
+    "mode": "InvoiceToCustomer",
+    "active": true,
+    "items": [
+      {
+        "name": "Galon isi ulang",
+        "unit": "pcs"
+      },
+      {
+        "name": "Gas 3 kg",
+        "unit": "tabung"
+      },
+      {
+        "name": "Gas 12 kg",
+        "unit": "tabung"
+      }
+    ]
+  },
+  {
+    "id": "kue-frozen",
+    "name": "Kue / frozen food",
+    "mode": "InvoiceToCustomer",
+    "active": true,
+    "items": [
+      {
+        "name": "Kue",
+        "unit": "box"
+      },
+      {
+        "name": "Nugget",
+        "unit": "pack"
+      },
+      {
+        "name": "Risol beku",
+        "unit": "pack"
+      }
+    ]
+  },
+  {
+    "id": "laundry",
+    "name": "Laundry kiloan",
+    "mode": "InvoiceToCustomer",
+    "active": true,
+    "items": [
+      {
+        "name": "Cuci setrika",
+        "unit": "kg"
+      },
+      {
+        "name": "Setrika saja",
+        "unit": "kg"
+      },
+      {
+        "name": "Bed cover",
+        "unit": "pcs"
+      }
+    ]
+  },
+  {
+    "id": "kosong",
+    "name": "Kosong",
+    "mode": null,
+    "active": true,
+    "items": []
+  }
+]
