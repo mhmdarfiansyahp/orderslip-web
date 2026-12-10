@@ -1,0 +1,150 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import PageHeader from '@/components/layout/PageHeader.vue'
+import AppButton from '@/components/ui/AppButton.vue'
+import AppTabs from '@/components/ui/AppTabs.vue'
+import DataTable from '@/components/ui/DataTable.vue'
+import EmptyState from '@/components/ui/EmptyState.vue'
+import SearchBox from '@/components/ui/SearchBox.vue'
+import { alertError, alertSuccess, confirmDanger } from '@/composables/useAlert'
+import { useAsync } from '@/composables/useAsync'
+import { errorMessage } from '@/core/api/api-error'
+import { deleteItem, listItems, updateItem } from '@/services/item.service'
+import { listUnits } from '@/services/unit.service'
+import type { Item } from '@/types/item'
+import ItemFormDrawer from '../components/ItemFormDrawer.vue'
+import ItemRow from '../components/ItemRow.vue'
+
+const { data, error, loading, showSkeleton, reload } = useAsync(async () => {
+  const [items, units] = await Promise.all([listItems(), listUnits()])
+  return { items: items.sort((a, b) => a.sortOrder - b.sortOrder), units }
+})
+const items = computed(() => data.value?.items ?? [])
+
+const tab = ref('all')
+const search = ref('')
+const filtered = computed(() =>
+  items.value.filter(
+    (i) =>
+      (tab.value === 'all' || i.isActive === (tab.value === 'active')) &&
+      i.name.toLowerCase().includes(search.value.trim().toLowerCase()),
+  ),
+)
+const tabs = computed(() => {
+  const active = items.value.filter((i) => i.isActive).length
+  return [
+    { value: 'all', label: 'Semua', count: items.value.length },
+    { value: 'active', label: 'Aktif', count: active },
+    { value: 'inactive', label: 'Nonaktif', count: items.value.length - active },
+  ]
+})
+// Urutan hanya bisa diubah saat daftar lengkap tampil.
+const canReorder = computed(() => tab.value === 'all' && !search.value.trim())
+
+const moving = ref(false)
+async function move(index: number, step: -1 | 1) {
+  if (moving.value) return
+  moving.value = true
+  const order = [...items.value]
+  ;[order[index], order[index + step]] = [order[index + step]!, order[index]!]
+  try {
+    // shortcut: satu PUT per barang yang nomornya berubah, ganti saat API punya endpoint urutan.
+    for (const [i, item] of order.entries())
+      if (item.sortOrder !== i + 1) await updateItem(item.id, { ...item, sortOrder: i + 1 })
+  } catch (e) {
+    alertError(errorMessage(e))
+  } finally {
+    await reload()
+    moving.value = false
+  }
+}
+
+const editing = ref<{ item?: Item }>()
+function saved(name: string) {
+  editing.value = undefined
+  reload()
+  alertSuccess(`${name} disimpan`)
+}
+
+async function remove(item: Item) {
+  if (!(await confirmDanger(`Hapus ${item.name}?`, 'Nota lama tidak berubah.', 'Ya, hapus barang')))
+    return
+  try {
+    await deleteItem(item.id)
+    reload()
+    alertSuccess(`${item.name} dihapus`)
+  } catch (e) {
+    alertError(errorMessage(e))
+  }
+}
+</script>
+
+<template>
+  <PageHeader
+    title="Barang"
+    subtitle="Daftar barang dan harga terakhir yang muncul di aplikasi HP saat membuat nota."
+  >
+    <AppButton :disabled="!data" @click="editing = {}">Tambah barang</AppButton>
+  </PageHeader>
+
+  <DataTable
+    caption="Barang"
+    :loading="loading && !data"
+    :skeleton="showSkeleton && !data"
+    :error="error"
+    :empty="!filtered.length"
+    @retry="reload"
+  >
+    <template #filters>
+      <AppTabs v-model="tab" label="Status barang" :tabs="tabs" />
+      <SearchBox v-model="search" label="Cari barang" placeholder="Cari nama barang" />
+    </template>
+    <template #head>
+      <tr class="h-11 text-left">
+        <th scope="col" class="px-page font-normal">Urutan</th>
+        <th scope="col" class="px-md font-normal">Nama barang</th>
+        <th scope="col" class="px-md font-normal">Satuan</th>
+        <th scope="col" class="px-md text-right font-normal">Harga terakhir</th>
+        <th scope="col" class="px-md font-normal">Status</th>
+        <th scope="col" class="px-page text-right font-normal">Aksi</th>
+      </tr>
+    </template>
+    <ItemRow
+      v-for="item in filtered"
+      :key="item.id"
+      :item="item"
+      :position="items.indexOf(item) + 1"
+      :can-up="canReorder && !moving && items.indexOf(item) > 0"
+      :can-down="canReorder && !moving && items.indexOf(item) < items.length - 1"
+      @move="(step) => move(items.indexOf(item), step)"
+      @edit="editing = { item }"
+      @remove="remove(item)"
+    />
+    <template #empty>
+      <EmptyState
+        v-if="!items.length"
+        title="Belum ada barang"
+        description="Tambahkan barang supaya bisa dipilih saat membuat nota di aplikasi HP."
+      >
+        <AppButton @click="editing = {}">Tambah barang</AppButton>
+      </EmptyState>
+      <EmptyState v-else title="Tidak ada barang yang cocok" description="Coba kata atau tab lain.">
+        <AppButton variant="outline" @click="((search = ''), (tab = 'all'))"
+          >Hapus pencarian</AppButton
+        >
+      </EmptyState>
+    </template>
+    <template #footer
+      >{{ items.length }} barang · urutan sama dengan tampilan di aplikasi HP</template
+    >
+  </DataTable>
+
+  <ItemFormDrawer
+    v-if="editing && data"
+    :item="editing.item"
+    :items="items"
+    :units="data.units"
+    @close="editing = undefined"
+    @saved="saved"
+  />
+</template>

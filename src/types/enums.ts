@@ -1,0 +1,6 @@
+export type Role = 'Owner' | 'SuperAdmin'
+export type ContactType = 'Supplier' | 'Customer'
+export type SlipMode = 'OrderToSupplier' | 'InvoiceToCustomer'
+export type SlipStatus = 'Draft' | 'Sent'
+export type PaymentStatus = 'Unpaid' | 'DownPayment' | 'Credit' | 'Paid'
+export type LineType = 'Item' | 'Deduction' | 'Discount' | 'Shipping' | 'DownPayment'

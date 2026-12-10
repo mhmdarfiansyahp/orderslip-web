@@ -1,11 +1,18 @@
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import { computed } from 'vue'
+import { RouterView, useRoute } from 'vue-router'
+import AdminLayout from '@/layouts/AdminLayout.vue'
+import AuthLayout from '@/layouts/AuthLayout.vue'
+import OwnerLayout from '@/layouts/OwnerLayout.vue'
+
+const layouts = { auth: AuthLayout, owner: OwnerLayout, admin: AdminLayout }
+const route = useRoute()
+const layout = computed(() => (route.meta.layout ? layouts[route.meta.layout] : null))
+</script>
 
 <template>
-  <h1>You did it!</h1>
-  <p>
-    Visit <a href="https://vuejs.org/" target="_blank" rel="noopener">vuejs.org</a> to read the
-    documentation
-  </p>
+  <component :is="layout" v-if="layout">
+    <RouterView :key="route.path" />
+  </component>
+  <RouterView v-else />
 </template>
-
-<style scoped></style>

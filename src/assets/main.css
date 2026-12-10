@@ -1,0 +1,154 @@
+/*
+ * OrderSlip Web — src/assets/main.css
+ * Sumber: variabel koleksi "OrderSlip" di C:\FigCraft\Order Slip.figcraft
+ * (diekspor dengan variable.export format tailwind, lalu dirapikan).
+ * Warna sama dengan DESIGN.md (aplikasi HP); ukuran kontrol versi web.
+ * Aturan PDF: tulis bg-primary, bukan bg-[#2563EB].
+ */
+@import 'tailwindcss';
+
+@theme static {
+  /* Warna utama */
+  --color-primary: #2563eb; /* tombol utama, tautan, menu aktif, cincin fokus */
+  --color-primary-dark: #1e40af; /* hover tombol utama, teks inisial */
+  --color-primary-soft: #eff6ff; /* latar menu aktif, hover tombol garis */
+  --color-primary-border: #bfdbfe;
+  --color-progress: #93c5fd; /* bar timer SweetAlert */
+  --color-on-primary: #ffffff; /* teks di atas tombol biru/merah */
+
+  /* Teks */
+  --color-text: #0f172a;
+  --color-text-secondary: #475569;
+  --color-text-muted: #64748b; /* batas abu paling muda untuk teks */
+  --color-text-strong: #334155;
+
+  /* Permukaan & garis */
+  --color-border: #e2e8f0;
+  --color-border-strong: #cbd5e1;
+  --color-background: #f8fafc;
+  --color-surface: #ffffff;
+  --color-muted: #f1f5f9;
+  --color-backdrop: rgb(15 23 42 / 0.4);
+
+  /* Status (selalu dengan teks, bukan warna saja) */
+  --color-success: #22c55e;
+  --color-success-text: #15803d;
+  --color-success-soft: #f0fdf4;
+  --color-success-border: #bbf7d0;
+  --color-warning: #f59e0b;
+  --color-warning-text: #b45309;
+  --color-warning-soft: #fffbeb;
+  --color-warning-border: #fde68a;
+  --color-danger: #dc2626;
+  --color-danger-soft: #fef2f2;
+  --color-danger-border: #fecaca;
+
+  /* Sudut */
+  --radius-control: 8px; /* tombol, input, menu samping */
+  --radius-card: 12px; /* kartu, dialog */
+  --radius-pill: 999px; /* badge, avatar */
+
+  /* Jarak & ukuran tetap (h-control, h-row, p-page, gap-lg, ...) */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 12px;
+  --spacing-lg: 16px;
+  --spacing-xl: 20px;
+  --spacing-page: 24px;
+  --spacing-main: 32px;
+  --spacing-control: 40px; /* tinggi tombol/input web (HP: 56) */
+  --spacing-row: 56px; /* baris tabel satu baris */
+  --spacing-row-2: 64px; /* baris tabel dua baris */
+
+  /* Ukuran teks (nama sama dengan DESIGN.md) */
+  --text-page-title: 26px;
+  --text-page-title--line-height: 1.2;
+  --text-total-amount: 24px;
+  --text-total-amount--line-height: 1.2;
+  --text-stat: 22px;
+  --text-stat--line-height: 1.2;
+  --text-section-title: 18px;
+  --text-section-title--line-height: 1.3;
+  --text-tile-title: 16px;
+  --text-tile-title--line-height: 1.5;
+  --text-body: 15px;
+  --text-body--line-height: 1.5;
+  --text-body-small: 14px;
+  --text-body-small--line-height: 1.45;
+  --text-label: 13px;
+  --text-label--line-height: 1.4;
+  --text-caption: 12px;
+  --text-caption--line-height: 1.35;
+
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-background font-sans text-body-small text-text antialiased;
+  }
+
+  /* Cincin fokus seragam (UI-UX-PRO-MAX: Focus States). Jangan outline:none tanpa pengganti. */
+  :focus-visible {
+    @apply outline-none ring-2 ring-primary ring-offset-2 ring-offset-surface;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* SweetAlert2 disesuaikan dengan token (dialog 480 px, radius 12, judul 24) */
+.swal2-popup {
+  width: 480px;
+  border-radius: var(--radius-card);
+  padding: 40px 32px 32px;
+  font-family: var(--font-sans);
+}
+.swal2-title {
+  font-size: var(--text-total-amount);
+  font-weight: 600;
+  color: var(--color-text);
+}
+.swal2-html-container {
+  font-size: var(--text-tile-title);
+  color: var(--color-text-secondary);
+}
+.swal2-container.swal2-backdrop-show {
+  background: var(--color-backdrop);
+}
+.swal2-timer-progress-bar {
+  background: var(--color-progress);
+}
+.swal2-styled {
+  height: var(--spacing-control);
+  padding: 0 16px;
+  border-radius: var(--radius-control);
+  font-size: 14px;
+  font-weight: 600;
+}
+.swal2-styled.swal2-cancel {
+  background: var(--color-surface);
+  color: var(--color-primary);
+  border: 1px solid var(--color-primary);
+}
+
+/* Cetak: hanya nota (.print-area) */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .print-area,
+  .print-area * {
+    visibility: visible;
+  }
+  .print-area {
+    position: absolute;
+    inset: 0 0 auto 0;
+  }
+}
