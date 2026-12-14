@@ -17,6 +17,18 @@ export const dateTime = date({
   hour: '2-digit',
   minute: '2-digit',
 })
+export const weekdayDate = date({
+  weekday: 'short',
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+})
+/** "21/11/2026 21:38:39", jam cetak di nota. */
+export function stamp(s: string | Date = new Date()) {
+  const d = typeof s === 'string' ? toDate(s) : s
+  const two = (n: number) => String(n).padStart(2, '0')
+  return `${two(d.getDate())}/${two(d.getMonth() + 1)}/${d.getFullYear()} ${two(d.getHours())}:${two(d.getMinutes())}:${two(d.getSeconds())}`
+}
 export const monthName = (year: number, month: number, style: 'long' | 'short' = 'long') =>
   new Intl.DateTimeFormat('id-ID', { month: style }).format(new Date(year, month - 1, 1))
 

@@ -138,6 +138,12 @@
   border: 1px solid var(--color-primary);
 }
 
+/* Isian otomatis browser: tanpa kotak biru muda di dalam kolom. */
+input:autofill {
+  box-shadow: 0 0 0 100px var(--color-surface) inset;
+  -webkit-text-fill-color: var(--color-text);
+}
+
 /* Cetak: hanya nota (.print-area) */
 @media print {
   body * {

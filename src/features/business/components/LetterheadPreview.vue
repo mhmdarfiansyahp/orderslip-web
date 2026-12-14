@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { initials, longDate } from '@/core/utils/format'
+import { initials, longDate, stamp } from '@/core/utils/format'
 
 defineProps<{
   name: string
@@ -45,9 +45,11 @@ const today = new Date().toISOString()
       <div class="h-2 bg-border" />
       <div class="h-2 bg-border" />
       <div class="h-2 w-2/3 bg-border" />
+      <p class="text-center text-text-muted">… daftar barang …</p>
     </div>
     <div class="border-t-2 border-black pt-lg text-center">
       <p v-if="footer" class="font-bold">{{ footer }}</p>
+      <p>{{ stamp(today) }}</p>
       <p>Dibuat dengan OrderSlip</p>
     </div>
   </div>

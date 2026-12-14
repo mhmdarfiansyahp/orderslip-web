@@ -15,7 +15,7 @@ Teks UI memakai bahasa Indonesia sehari-hari, sama dengan aplikasi HP ("Tandai l
 Node `^22.18.0 || >=24.12.0`.
 
 ```sh
-npm run dev          # Vite dev server; /api diproxy ke localhost:5171 (ubah lewat env API_PROXY)
+npm run dev          # Vite dev server; /api diproxy ke localhost:5171 (ubah lewat API_PROXY di .env.development.local)
 npm run build        # type-check + vite build (paralel)
 npm run type-check   # vue-tsc --build
 npm run lint         # oxlint lalu eslint, keduanya --fix (mengubah file)
@@ -29,12 +29,11 @@ Belum ada test runner.
 
 Semua halaman di desain sudah dibuat. Yang sengaja belum ada ditandai komentar `shortcut:` di kode:
 
-- Unduh gambar nota (PNG).
-- Kolom "Belum dibayar" per kontak (API tidak mengirimnya).
-- Template usaha hanya baca, datanya `features/admin/templates.json`.
+- Kolom "Belum dibayar" per kontak dihitung di web (satu permintaan nota per kontak).
+- Template usaha hanya baca, datanya `src/data/templates.json`.
 - Cari nota dan ekspor (CSV) dikerjakan di browser dengan mengambil semua halaman.
 - Badge pembayaran menampilkan `DownPayment` dan `Credit` sebagai "Belum dibayar".
-- Di HP daftar nota memakai paginasi biasa, belum "Muat 10 nota lagi".
+- Pemilih tanggal dan bulan memakai `<select>` bawaan, bukan tombol listbox di desain.
 
 ## Sumber rencana dan desain
 
@@ -51,7 +50,7 @@ Semua halaman di desain sudah dibuat. Yang sengaja belum ada ditandai komentar `
 - Route membawa `meta: { layout, roles }`. Guard: belum login → `/login`; sudah login membuka `/login` atau peran tidak cocok → beranda sesuai peran.
 - Komponen/halaman PascalCase; file TS kebab-case berakhiran jenis (`slip.service.ts`, `auth.store.ts`). Halaman ±200 baris.
 - Warna dan ukuran lewat token (`bg-primary`, `h-control`), bukan nilai arbitrer.
-- Breakpoint: `lg` untuk SideNav (di bawahnya TopBar + drawer, target sentuh minimal 44px); di bawah `md` tabel diganti kartu.
+- Breakpoint: `lg` untuk SideNav (di bawahnya TopBar + drawer, target sentuh minimal 44px); di bawah `lg` tabel diganti kartu (2 kolom di `md`).
 
 ## Keputusan saat dokumen berbeda
 
@@ -60,6 +59,7 @@ Semua halaman di desain sudah dibuat. Yang sengaja belum ada ditandai komentar `
 - Dialog memakai SweetAlert2 (`composables/useAlert.ts`); drawer form memakai `<dialog>`.
 - `/admin/templates` dibuat walau masih usulan.
 - Komponen yang dipakai dua fitur ada di `components/` (mis. `components/slip/`).
+- Data yang dipakai dua fitur ada di `src/data/` (mis. `templates.json`).
 - Total Qty dihitung di web (`core/utils/slip-rules.ts`) karena `totalQty` dari API masih ikut menghitung potongan.
 
 ## Kontrak backend

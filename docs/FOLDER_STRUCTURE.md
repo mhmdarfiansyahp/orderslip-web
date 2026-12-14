@@ -18,17 +18,17 @@ npm create vue@latest orderslip-web
 #   Vitest: opsional · JSX / E2E: No
 
 cd orderslip-web
-npm install axios lucide-vue-next chart.js vue-chartjs
+npm install axios lucide-vue-next chart.js vue-chartjs sweetalert2 html-to-image
 npm install -D tailwindcss @tailwindcss/vite
 ```
 
-File `.env.development` (jangan di-commit kalau berisi rahasia; URL API boleh):
+Saat dev, `VITE_API_URL` dikosongkan dan Vite meneruskan `/api` ke backend (bawaan `http://localhost:5171`). Untuk backend lain, buat `.env.development.local` (tidak ikut git):
 
 ```
-VITE_API_URL=http://localhost:5171
+API_PROXY=https://alamat-server
 ```
 
-Saat deploy ke Vercel, isi `VITE_API_URL` dengan URL Render. Backend harus mengizinkan origin web di CORS (lihat Activity Plan F10.1).
+Saat deploy ke Vercel, isi `VITE_API_URL` dengan URL API dan izinkan origin web di CORS backend (lihat Activity Plan F10.1).
 
 ---
 
@@ -39,22 +39,22 @@ orderslip-web/
 ├── .env.development
 ├── .env.production                 // VITE_API_URL produksi
 ├── index.html
-├── vite.config.ts                  // plugin vue + tailwindcss, alias '@' → src
+├── vite.config.ts                  // plugin vue + tailwindcss, alias '@' → src, proxy /api
 ├── vercel.json                     // rewrite semua path ke index.html (SPA)
 ├── public/
 │   └── favicon.svg                 // logo OrderSlip
 └── src/
     ├── main.ts                     // createApp + pinia + router + import main.css
-    ├── App.vue                     // hanya <RouterView />
+    ├── App.vue                     // pilih layout dari route.meta, lalu <RouterView />
     │
     ├── assets/
-    │   ├── main.css                // @import "tailwindcss" + @theme (token dari DESIGN.md)
+    │   ├── main.css                // @import "tailwindcss" + @theme + aturan cetak
     │   └── logo.svg
     │
     ├── core/                       // tidak tahu apa-apa soal fitur
     │   ├── config.ts               // apiUrl dari import.meta.env.VITE_API_URL
     │   ├── api/
-    │   │   ├── http.ts             // instance axios + interceptor token + 401 → logout
+    │   │   ├── http.ts             // instance axios + interceptor token + 401 → sesi habis
     │   │   └── api-error.ts        // { error: "..." } dari API → pesan untuk UI
     │   ├── auth/
     │   │   └── token-storage.ts    // simpan/baca/hapus token (localStorage)
@@ -63,115 +63,69 @@ orderslip-web/
     │   │   └── routes.ts           // daftar route (lihat tabel di bawah)
     │   └── utils/
     │       ├── format.ts           // rupiah, qty koma, tanggal Indonesia (Intl)
-    │       └── debounce.ts         // untuk kotak cari
+    │       ├── debounce.ts         // untuk kotak cari
+    │       ├── csv.ts              // ekspor riwayat nota
+    │       ├── slip-rules.ts       // Total Qty dan nomor WhatsApp
+    │       └── slip-rules.check.ts // cek: node src/core/utils/slip-rules.check.ts
+    │
+    ├── data/
+    │   └── templates.json          // template usaha (dipakai items dan admin)
     │
     ├── types/                      // bentuk data dari API (sama dengan model mobile)
-    │   ├── enums.ts                // SlipStatus, PaymentStatus, LineType, ContactType, Role
-    │   ├── auth.ts                 // LoginRequest, AuthResponse, User
-    │   ├── unit.ts
-    │   ├── item.ts
-    │   ├── contact.ts
-    │   ├── business.ts
-    │   ├── slip.ts                 // Slip, SlipLine, SlipSummary
-    │   ├── paged.ts                // PagedResult<T>
-    │   ├── dashboard.ts
-    │   └── admin.ts                // AdminBusiness, AdminUser (SuperAdmin)
+    │   └── enums, auth, unit, item, contact, business, slip, paged, dashboard, admin (.ts)
     │
     ├── services/                   // satu file = satu kelompok endpoint, hanya memanggil API
-    │   ├── auth.service.ts         // /api/auth
-    │   ├── unit.service.ts         // /api/units
-    │   ├── item.service.ts         // /api/items
-    │   ├── contact.service.ts      // /api/contacts
-    │   ├── slip.service.ts         // /api/slips
-    │   ├── business.service.ts     // /api/business
-    │   ├── dashboard.service.ts    // /api/dashboard
-    │   └── admin.service.ts        // /api/admin/* (dibuat di backend BE-10)
+    │   └── auth, unit, item, contact, slip, business, dashboard, admin (.service.ts)
     │
-    ├── stores/                     // Pinia: hanya state yang dipakai lintas halaman
-    │   ├── auth.store.ts           // user saat ini, role, login(), logout()
-    │   └── business.store.ts       // profil usaha (dipakai header & kop nota)
+    ├── stores/
+    │   └── auth.store.ts           // user saat ini, role, login(), logout()
     │
     ├── layouts/
-    │   ├── AuthLayout.vue          // halaman login: tengah layar, tanpa menu
-    │   ├── OwnerLayout.vue         // sidebar: Ringkasan, Riwayat, Barang, Kontak, Profil Usaha
-    │   └── AdminLayout.vue         // sidebar: Usaha, Pengguna
+    │   ├── AuthLayout.vue          // halaman login, tanpa menu
+    │   ├── OwnerLayout.vue         // menu: Ringkasan, Riwayat, Barang, Kontak, Profil Usaha
+    │   └── AdminLayout.vue         // menu: Usaha, Pengguna, Template
     │
     ├── components/                 // komponen umum, dipakai banyak fitur
-    │   ├── ui/
-    │   │   ├── AppButton.vue       // varian primary / outline / danger, ukuran, loading
-    │   │   ├── AppInput.vue        // label + input + pesan error
-    │   │   ├── MoneyInput.vue      // awalan Rp + pemisah ribuan
-    │   │   ├── AppSelect.vue
-    │   │   ├── AppModal.vue        // kerangka dialog/form
-    │   │   ├── ConfirmDialog.vue   // konfirmasi hapus (merah)
-    │   │   ├── AppToast.vue        // toast hitam, dipanggil lewat useToast()
-    │   │   ├── StatusBadge.vue     // Belum dibayar / Lunas
-    │   │   ├── DataTable.vue       // tabel + slot kolom + kosong + memuat
-    │   │   ├── Pagination.vue
-    │   │   ├── SearchBox.vue
-    │   │   ├── EmptyState.vue
-    │   │   ├── LoadingSkeleton.vue
-    │   │   └── ErrorState.vue      // pesan + tombol "Coba lagi"
-    │   └── layout/
-    │       ├── SideNav.vue         // menu kiri, mengikuti role
-    │       ├── TopBar.vue          // nama usaha/pengguna + tombol Keluar
-    │       └── PageHeader.vue      // judul halaman + subjudul + slot tombol aksi
+    │   ├── ui/                     // AppButton, AppInput, MoneyInput, AppSelect, AppToggle, AppTabs,
+    │   │                           // AppDrawer (form), AppLogo, StatusBadge, PaymentBadge, StatCard,
+    │   │                           // DataTable, Pagination, SearchBox, EmptyState
+    │   ├── layout/                 // AppShell, SideNav, TopBar, PageHeader
+    │   └── slip/                   // SlipRow, SlipTableHead (dipakai dashboard dan slips)
     │
     ├── composables/                // logika reaktif yang bisa dipakai ulang
-    │   ├── useToast.ts
-    │   ├── useConfirm.ts           // await confirm('Hapus nota?') → boolean
-    │   ├── usePagedList.ts         // page, loading, error, items, reload()
-    │   └── useAsync.ts             // bungkus pemanggilan service + loading/error
+    │   ├── useAlert.ts             // dialog SweetAlert2: sukses, konfirmasi hapus, gagal, sesi habis
+    │   ├── useAsync.ts             // bungkus pemanggilan service + loading/error
+    │   ├── useMarkPaid.ts          // tandai lunas + urungkan
+    │   ├── useUnsavedGuard.ts      // "Tinggalkan tanpa menyimpan?"
+    │   ├── useAdminList.ts
+    │   └── useUserActive.ts
     │
     └── features/                   // satu folder per fitur; halaman + komponen khususnya
-        ├── auth/
-        │   └── pages/
-        │       └── LoginPage.vue
-        │
+        ├── NotFoundPage.vue
+        ├── auth/pages/             // LoginPage
         ├── dashboard/              // Owner › Ringkasan
-        │   ├── pages/
-        │   │   └── DashboardPage.vue
-        │   └── components/
-        │       ├── UnpaidCard.vue
-        │       ├── MonthSummaryCard.vue
-        │       ├── MonthlyBarChart.vue   // vue-chartjs
-        │       └── TopItemsList.vue
-        │
+        │   ├── pages/              // DashboardPage
+        │   └── components/         // MonthlyChart, TopItems
         ├── slips/                  // Owner › Riwayat nota
-        │   ├── pages/
-        │   │   ├── SlipListPage.vue      // filter status & tanggal, tabel, pagination
-        │   │   └── SlipDetailPage.vue    // detail, tandai lunas/batal, hapus
-        │   └── components/
-        │       ├── SlipFilters.vue
-        │       ├── SlipTable.vue
-        │       └── SlipPreview.vue       // tampilan nota (sama dengan NotaView) + tombol cetak
-        │
+        │   ├── pages/              // SlipListPage, SlipDetailPage
+        │   ├── components/         // SlipFilters, NotaView (pratinjau, cetak, PNG)
+        │   ├── useSlipList.ts      // filter di URL, data, muat lagi, ekspor
+        │   └── nota-png.ts         // unduh gambar nota
         ├── items/                  // Owner › Barang & Satuan
-        │   ├── pages/
-        │   │   └── ItemListPage.vue
-        │   └── components/
-        │       ├── ItemFormModal.vue     // tambah/ubah barang
-        │       └── UnitFormModal.vue     // tambah satuan
-        │
+        │   ├── pages/              // ItemListPage
+        │   ├── components/         // ItemRow, ItemFormDrawer
+        │   └── seed-template.ts    // "Isi dari template Warung makan"
         ├── contacts/               // Owner › Kontak penerima
-        │   ├── pages/
-        │   │   └── ContactListPage.vue
-        │   └── components/
-        │       └── ContactFormModal.vue
-        │
+        │   ├── pages/              // ContactListPage
+        │   └── components/         // ContactRow, ContactFormDrawer
         ├── business/               // Owner › Profil Usaha (kop nota)
-        │   ├── pages/
-        │   │   └── BusinessProfilePage.vue
-        │   └── components/
-        │       └── LetterheadPreview.vue // pratinjau kop nota saat diisi
-        │
+        │   ├── pages/              // BusinessProfilePage
+        │   └── components/         // LetterheadPreview, LogoField
         └── admin/                  // SuperAdmin
-            ├── pages/
-            │   ├── AdminBusinessListPage.vue
-            │   ├── AdminBusinessDetailPage.vue
-            │   └── AdminUserListPage.vue
-            └── components/
-                └── BusinessStatsCard.vue
+            ├── pages/              // BusinessListPage, BusinessDetailPage, UserListPage,
+            │                       // TemplateListPage, TemplateEditPage
+            ├── components/         // BusinessRow, UserRow, UserFormDrawer, TemplateCard
+            └── templates.ts
 ```
 
 ---
@@ -188,9 +142,11 @@ orderslip-web/
 | `/items` | ItemListPage | OwnerLayout | Owner |
 | `/contacts` | ContactListPage | OwnerLayout | Owner |
 | `/business` | BusinessProfilePage | OwnerLayout | Owner |
-| `/admin/businesses` | AdminBusinessListPage | AdminLayout | SuperAdmin |
-| `/admin/businesses/:id` | AdminBusinessDetailPage | AdminLayout | SuperAdmin |
-| `/admin/users` | AdminUserListPage | AdminLayout | SuperAdmin |
+| `/admin/businesses` | BusinessListPage | AdminLayout | SuperAdmin |
+| `/admin/businesses/:id` | BusinessDetailPage | AdminLayout | SuperAdmin |
+| `/admin/users` | UserListPage | AdminLayout | SuperAdmin |
+| `/admin/templates` | TemplateListPage (usulan) | AdminLayout | SuperAdmin |
+| `/admin/templates/:id` | TemplateEditPage (usulan) | AdminLayout | SuperAdmin |
 | `/:pathMatch(.*)*` | NotFound | – | – |
 
 Setiap route menyimpan role di `meta`:
@@ -225,5 +181,5 @@ Role dibaca dari klaim `role` di JWT. Klaimnya sama dengan backend: `sub`, `emai
 ## Catatan
 
 - Endpoint SuperAdmin (`/api/admin/*`) dan seed akun SuperAdmin **belum ada di backend**. Kerjakan BE-10 / F9.1 di Activity Plan dulu sebelum halaman `admin/`.
-- Web tidak membuat nota baru. Pembuatan nota tetap di aplikasi mobile. Web untuk melihat, mengelola, dan mencetak (`SlipPreview` + `window.print()`).
+- Web tidak membuat nota baru. Pembuatan nota tetap di aplikasi mobile. Web untuk melihat, mengelola, dan mencetak (`NotaView` + `window.print()`).
 - Token di `localStorage` paling sederhana untuk portofolio. Kalau nanti dipakai banyak usaha, pertimbangkan cookie `HttpOnly` dari backend.

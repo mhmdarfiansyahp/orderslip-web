@@ -18,7 +18,7 @@ function onInput(event: Event) {
   <div class="flex flex-col gap-xs">
     <label :for="id" class="text-label text-text-secondary">{{ label }}</label>
     <div
-      class="flex overflow-hidden rounded-control border border-border bg-surface focus-within:ring-2 focus-within:ring-primary"
+      class="flex overflow-hidden rounded-control border border-border bg-surface focus-within:border-primary focus-within:inset-ring focus-within:inset-ring-primary focus-within:ring-4 focus-within:ring-primary/20"
     >
       <span
         class="grid place-items-center border-r border-border bg-background px-md font-semibold text-text-secondary"
@@ -29,7 +29,7 @@ function onInput(event: Event) {
         :id="id"
         :value="model ? formatNumber(model) : ''"
         inputmode="numeric"
-        class="h-control w-full px-md outline-none max-lg:h-11 focus-visible:ring-0"
+        class="h-control w-full px-md outline-none max-lg:h-11 focus-visible:ring-0 focus-visible:ring-offset-0"
         :aria-describedby="hint ? `${id}-help` : undefined"
         @input="onInput"
       />
