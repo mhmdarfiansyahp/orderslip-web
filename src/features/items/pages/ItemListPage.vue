@@ -14,6 +14,7 @@ import { listUnits } from '@/services/unit.service'
 import type { Item } from '@/types/item'
 import ItemFormDrawer from '../components/ItemFormDrawer.vue'
 import ItemRow from '../components/ItemRow.vue'
+import { seedWarungMakan } from '../seed-template'
 
 const { data, error, loading, showSkeleton, reload } = useAsync(async () => {
   const [items, units] = await Promise.all([listItems(), listUnits()])
@@ -64,6 +65,20 @@ function saved(name: string) {
   editing.value = undefined
   reload()
   alertSuccess(`${name} disimpan`)
+}
+
+const seeding = ref(false)
+async function seed() {
+  seeding.value = true
+  try {
+    await seedWarungMakan()
+    alertSuccess('Barang dari template ditambahkan')
+  } catch (e) {
+    alertError(errorMessage(e))
+  } finally {
+    await reload()
+    seeding.value = false
+  }
 }
 
 async function remove(item: Item) {
@@ -127,6 +142,9 @@ async function remove(item: Item) {
         description="Tambahkan barang supaya bisa dipilih saat membuat nota di aplikasi HP."
       >
         <AppButton @click="editing = {}">Tambah barang</AppButton>
+        <AppButton variant="outline" :loading="seeding" @click="seed">
+          Isi dari template Warung makan
+        </AppButton>
       </EmptyState>
       <EmptyState v-else title="Tidak ada barang yang cocok" description="Coba kata atau tab lain.">
         <AppButton variant="outline" @click="((search = ''), (tab = 'all'))"

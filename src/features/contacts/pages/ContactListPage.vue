@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppTabs from '@/components/ui/AppTabs.vue'
@@ -10,12 +10,29 @@ import { alertError, alertSuccess, confirmDanger } from '@/composables/useAlert'
 import { useAsync } from '@/composables/useAsync'
 import { errorMessage } from '@/core/api/api-error'
 import { deleteContact, listContacts, updateContact } from '@/services/contact.service'
+import { listAllSlips } from '@/services/slip.service'
 import type { Contact } from '@/types/contact'
 import ContactFormDrawer from '../components/ContactFormDrawer.vue'
 import ContactRow from '../components/ContactRow.vue'
 
 const { data, error, loading, showSkeleton, reload } = useAsync(listContacts)
 const contacts = computed(() => data.value ?? [])
+
+// shortcut: satu permintaan nota per kontak, ganti saat API kontak mengirim total belum dibayar.
+const debts = ref<Record<string, { total: number; unpaid: number; all: number }>>({})
+watch(contacts, (list) =>
+  list.forEach(async ({ id }) => {
+    // Gagal: kolom tetap "—", daftar kontak tidak ikut gagal.
+    const slips = await listAllSlips({ contactId: id }).catch(() => null)
+    if (!slips) return
+    const unpaid = slips.filter((s) => s.paymentStatus === 'Unpaid')
+    debts.value[id] = {
+      total: unpaid.reduce((sum, s) => sum + s.total, 0),
+      unpaid: unpaid.length,
+      all: slips.length,
+    }
+  }),
+)
 
 const tab = ref('all')
 const search = ref('')
@@ -95,12 +112,12 @@ async function remove(contact: Contact) {
       <AppTabs v-model="tab" label="Tipe kontak" :tabs="tabs" />
       <SearchBox v-model="search" label="Cari kontak" placeholder="Cari nama atau nomor" />
     </template>
-    <!-- shortcut: kolom "Belum dibayar" per kontak belum ada, API kontak tidak mengirim totalnya. -->
     <template #head>
       <tr class="h-11 text-left">
         <th scope="col" class="px-page font-normal">Nama kontak</th>
         <th scope="col" class="px-md font-normal">Tipe</th>
         <th scope="col" class="px-md font-normal">WhatsApp</th>
+        <th scope="col" class="px-md text-right font-normal">Belum dibayar</th>
         <th scope="col" class="px-page text-right font-normal">Aksi</th>
       </tr>
     </template>
@@ -108,6 +125,7 @@ async function remove(contact: Contact) {
       v-for="contact in filtered"
       :key="contact.id"
       :contact="contact"
+      :debt="debts[contact.id]"
       @make-default="makeDefault(contact)"
       @edit="editing = { contact }"
       @remove="remove(contact)"

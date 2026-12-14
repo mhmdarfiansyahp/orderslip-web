@@ -132,7 +132,8 @@ const shown = (key: keyof typeof form) => (submitted.value ? errors.value[key] :
           label="Alamat usaha (wajib)"
           multiline
           maxlength="120"
-          :hint="`Boleh 2 baris. ${form.address.length}/120`"
+          hint="Boleh 2 baris. Tekan Enter untuk baris baru."
+          :counter="`${form.address.length}/120`"
           :error="shown('address')"
         />
       </fieldset>
@@ -143,14 +144,24 @@ const shown = (key: keyof typeof form) => (submitted.value ? errors.value[key] :
             Nomor dibuat otomatis berurutan di aplikasi HP.
           </p>
         </div>
-        <AppInput
-          v-model="form.slipPrefix"
-          label="Prefix (wajib)"
-          maxlength="5"
-          class="md:w-40"
-          :hint="`2–5 huruf kapital atau angka. Nota berikutnya: ${nextNumber}`"
-          :error="shown('slipPrefix')"
-        />
+        <div class="flex flex-wrap items-end gap-md">
+          <AppInput
+            v-model="form.slipPrefix"
+            label="Prefix (wajib)"
+            maxlength="5"
+            class="md:w-28"
+            :error="shown('slipPrefix')"
+          />
+          <p
+            class="flex h-control items-center rounded-control border border-border bg-background px-md max-lg:h-11"
+          >
+            <span class="text-text-secondary">Nota berikutnya:&nbsp;</span>
+            <strong>{{ nextNumber }}</strong>
+          </p>
+        </div>
+        <p v-if="!shown('slipPrefix')" class="text-caption text-text-secondary">
+          2–5 huruf kapital atau angka. Nota lama tetap memakai nomor lamanya.
+        </p>
       </fieldset>
       <fieldset :class="section">
         <div>

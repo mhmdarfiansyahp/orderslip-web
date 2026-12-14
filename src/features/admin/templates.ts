@@ -1,5 +1,5 @@
 // shortcut: data contoh dari desain. Ganti saat backend punya endpoint template.
-import data from './templates.json'
+import data from '@/data/templates.json'
 import type { SlipMode } from '@/types/enums'
 
 export interface Template {

@@ -10,11 +10,12 @@ import { alertError, alertSuccess, confirmDanger } from '@/composables/useAlert'
 import { useAsync } from '@/composables/useAsync'
 import { useMarkPaid } from '@/composables/useMarkPaid'
 import { errorMessage, errorStatus } from '@/core/api/api-error'
-import { dateTime, formatNumber, longDate, rupiah } from '@/core/utils/format'
-import { formatWhatsApp, totalQty } from '@/core/utils/slip-rules'
+import { formatNumber, longDate, rupiah, stamp, weekdayDate } from '@/core/utils/format'
+import { countsAsQty, formatWhatsApp, totalQty } from '@/core/utils/slip-rules'
 import { getContact } from '@/services/contact.service'
 import { deleteSlip, getSlip } from '@/services/slip.service'
 import NotaView from '../components/NotaView.vue'
+import { downloadNota } from '../nota-png'
 
 const route = useRoute()
 const router = useRouter()
@@ -35,6 +36,24 @@ const { data, error, loading, reload } = useAsync(async () => {
 const slip = computed(() => data.value?.slip)
 const { busyId, pay, unpay } = useMarkPaid(reload)
 const print = () => window.print()
+
+// Satuan hanya ditulis bila semua baris barang sama ("13 kg").
+const qtyUnit = computed(() => {
+  const units = new Set(slip.value?.lines.filter(countsAsQty).map((l) => l.unitName))
+  return units.size === 1 ? ` ${[...units][0]}` : ''
+})
+
+const downloading = ref(false)
+async function download() {
+  downloading.value = true
+  try {
+    await downloadNota(slip.value!)
+  } catch {
+    alertError('Gambar nota gagal dibuat.', download)
+  } finally {
+    downloading.value = false
+  }
+}
 // Kembali lewat riwayat browser supaya filter dan halaman tetap.
 const back = () => (history.state?.back ? router.back() : router.push('/slips'))
 
@@ -77,7 +96,7 @@ const card = 'rounded-card border border-border bg-surface p-page'
     >
       <template #badge><PaymentBadge :status="slip.paymentStatus" /></template>
       <AppButton variant="outline" @click="print">Cetak</AppButton>
-      <!-- shortcut: tombol "Unduh gambar" (PNG 1080 px) belum ada, butuh pustaka gambar. -->
+      <AppButton variant="outline" :loading="downloading" @click="download">Unduh gambar</AppButton>
       <AppButton v-if="slip.paymentStatus !== 'Paid'" :loading="busyId === id" @click="pay(slip)">
         Tandai lunas
       </AppButton>
@@ -102,15 +121,15 @@ const card = 'rounded-card border border-border bg-surface p-page'
           >
             <div>
               <dt>Tanggal pesanan</dt>
-              <dd>{{ longDate(slip.slipDate) }}</dd>
+              <dd>{{ weekdayDate(slip.slipDate) }}</dd>
             </div>
             <div v-if="slip.printedAt">
               <dt>Dicetak</dt>
-              <dd>{{ dateTime(slip.printedAt) }}</dd>
+              <dd>{{ stamp(slip.printedAt) }}</dd>
             </div>
             <div v-if="slip.paidAt">
               <dt>Dibayar</dt>
-              <dd>{{ dateTime(slip.paidAt) }}</dd>
+              <dd>{{ stamp(slip.paidAt) }}</dd>
             </div>
             <div>
               <dt>Kepada Yth.</dt>
@@ -127,7 +146,8 @@ const card = 'rounded-card border border-border bg-surface p-page'
           <div class="mt-lg flex justify-between border-t border-border pt-lg">
             <span class="text-text-secondary">Total Qty</span>
             <span class="font-semibold"
-              >{{ formatNumber(totalQty(slip.lines)) }} · {{ slip.lines.length }} baris</span
+              >{{ formatNumber(totalQty(slip.lines)) }}{{ qtyUnit }} ·
+              {{ slip.lines.length }} baris</span
             >
           </div>
           <div class="mt-md flex items-center justify-between">

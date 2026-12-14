@@ -8,6 +8,8 @@ const props = defineProps<{
   type?: string
   error?: string
   hint?: string
+  /** Ditulis di kanan bawah, mis. "30/120". */
+  counter?: string
   icon?: Component
   multiline?: boolean
   id?: string
@@ -27,9 +29,11 @@ const described = computed(() => (props.error || props.hint ? `${inputId.value}-
   <div class="flex flex-col gap-xs">
     <label :for="inputId" class="text-label text-text-secondary">{{ label }}</label>
     <div
-      class="flex items-center gap-sm rounded-control border bg-surface px-md focus-within:ring-2"
+      class="flex items-center gap-sm rounded-control border bg-surface px-md focus-within:ring-4"
       :class="
-        error ? 'border-danger focus-within:ring-danger' : 'border-border focus-within:ring-primary'
+        error
+          ? 'border-danger inset-ring inset-ring-danger focus-within:ring-danger/20'
+          : 'border-border focus-within:border-primary focus-within:inset-ring focus-within:inset-ring-primary focus-within:ring-primary/20'
       "
     >
       <component
@@ -44,7 +48,7 @@ const described = computed(() => (props.error || props.hint ? `${inputId.value}-
         v-model="model"
         v-bind="$attrs"
         rows="3"
-        class="w-full resize-y bg-transparent py-sm outline-none focus-visible:ring-0"
+        class="w-full resize-y bg-transparent py-sm outline-none focus-visible:ring-0 focus-visible:ring-offset-0"
         :aria-invalid="!!error"
         :aria-describedby="described"
       />
@@ -54,7 +58,7 @@ const described = computed(() => (props.error || props.hint ? `${inputId.value}-
         v-model="model"
         v-bind="$attrs"
         :type="inputType"
-        class="h-control w-full min-w-0 bg-transparent outline-none max-lg:h-11 focus-visible:ring-0"
+        class="h-control w-full min-w-0 bg-transparent outline-none max-lg:h-11 focus-visible:ring-0 focus-visible:ring-offset-0"
         :aria-invalid="!!error"
         :aria-describedby="described"
       />
@@ -69,14 +73,16 @@ const described = computed(() => (props.error || props.hint ? `${inputId.value}-
         <component :is="visible ? EyeOff : Eye" class="size-5" aria-hidden="true" />
       </button>
     </div>
-    <p
-      v-if="error || hint"
-      :id="`${inputId}-help`"
-      class="text-caption"
-      :class="error ? 'text-danger' : 'text-text-secondary'"
-      :role="error ? 'alert' : undefined"
-    >
-      {{ error || hint }}
-    </p>
+    <div v-if="error || hint || counter" class="flex justify-between gap-md text-caption">
+      <p
+        v-if="error || hint"
+        :id="`${inputId}-help`"
+        :class="error ? 'text-danger' : 'text-text-secondary'"
+        :role="error ? 'alert' : undefined"
+      >
+        {{ error || hint }}
+      </p>
+      <span v-if="counter" class="ml-auto text-text-secondary">{{ counter }}</span>
+    </div>
   </div>
 </template>

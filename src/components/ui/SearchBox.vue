@@ -10,10 +10,10 @@ defineExpose({ focus: () => input.value?.focus() })
 </script>
 
 <template>
-  <div class="flex flex-col gap-xs max-md:w-full md:w-75">
-    <label :for="id" class="text-label text-text-secondary max-md:sr-only">{{ label }}</label>
+  <div class="flex flex-col gap-xs max-lg:w-full lg:w-75">
+    <label :for="id" class="text-label text-text-secondary max-lg:sr-only">{{ label }}</label>
     <div
-      class="flex items-center gap-sm rounded-control border border-border bg-surface px-md focus-within:ring-2 focus-within:ring-primary"
+      class="flex items-center gap-sm rounded-control border border-border bg-surface px-md focus-within:border-primary focus-within:inset-ring focus-within:inset-ring-primary focus-within:ring-4 focus-within:ring-primary/20"
     >
       <Search class="size-5 shrink-0 text-text-secondary" aria-hidden="true" />
       <input
@@ -22,7 +22,7 @@ defineExpose({ focus: () => input.value?.focus() })
         v-model="model"
         type="search"
         :placeholder="placeholder"
-        class="h-control w-full min-w-0 outline-none max-lg:h-11 focus-visible:ring-0"
+        class="h-control w-full min-w-0 outline-none max-lg:h-11 focus-visible:ring-0 focus-visible:ring-offset-0"
       />
     </div>
   </div>

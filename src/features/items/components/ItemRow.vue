@@ -13,9 +13,9 @@ const action = 'inline-flex min-h-11 cursor-pointer items-center px-xs font-semi
 
 <template>
   <tr
-    class="h-row border-b border-border max-md:grid max-md:h-auto max-md:grid-cols-[1fr_auto] max-md:items-center max-md:gap-xs max-md:rounded-card max-md:border max-md:bg-surface max-md:p-lg"
+    class="h-row border-b border-border max-lg:grid max-lg:h-auto max-lg:grid-cols-[1fr_auto] max-lg:items-center max-lg:gap-xs max-lg:rounded-card max-lg:border max-lg:bg-surface max-lg:p-lg"
   >
-    <td class="px-page max-md:order-5 max-md:col-span-2 max-md:p-0">
+    <td class="px-page max-lg:order-5 max-lg:col-span-2 max-lg:p-0">
       <div class="flex items-center gap-sm">
         <span class="w-8 font-semibold">{{ position }}</span>
         <button
@@ -38,23 +38,23 @@ const action = 'inline-flex min-h-11 cursor-pointer items-center px-xs font-semi
         </button>
       </div>
     </td>
-    <td class="px-md font-semibold max-md:order-1 max-md:p-0">{{ item.name }}</td>
-    <td class="px-md text-text-secondary max-md:order-3 max-md:p-0">
-      <span class="md:hidden">per </span>{{ item.unitName }}
+    <td class="px-md font-semibold max-lg:order-1 max-lg:p-0">{{ item.name }}</td>
+    <td class="px-md text-text-secondary max-lg:order-3 max-lg:p-0">
+      <span class="lg:hidden">per </span>{{ item.unitName }}
     </td>
     <td
-      class="px-md text-right whitespace-nowrap max-md:order-4 max-md:p-0"
+      class="px-md text-right whitespace-nowrap max-lg:order-4 max-lg:p-0"
       :class="item.price ? 'font-semibold' : 'text-text-secondary'"
     >
       {{ item.price ? rupiah(item.price) : 'Diisi saat nota' }}
     </td>
-    <td class="px-md max-md:order-2 max-md:p-0">
+    <td class="px-md max-lg:order-2 max-lg:p-0">
       <StatusBadge
         :label="item.isActive ? 'Aktif' : 'Nonaktif'"
         :tone="item.isActive ? 'success' : 'neutral'"
       />
     </td>
-    <td class="px-page text-right whitespace-nowrap max-md:order-6 max-md:col-span-2 max-md:p-0">
+    <td class="px-page text-right whitespace-nowrap max-lg:order-6 max-lg:col-span-2 max-lg:p-0">
       <div class="flex justify-end gap-xl">
         <button
           type="button"

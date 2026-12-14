@@ -8,18 +8,18 @@ const model = defineModel<string>({ required: true })
   <div
     role="group"
     :aria-label="label"
-    class="flex max-w-full gap-sm overflow-x-auto p-0.5 md:gap-xs md:rounded-control md:border md:border-border md:bg-background md:p-xs"
+    class="flex max-w-full gap-sm overflow-x-auto p-0.5 lg:gap-xs lg:rounded-control lg:border lg:border-border lg:bg-background lg:p-xs"
   >
     <button
       v-for="tab in tabs"
       :key="tab.value"
       type="button"
       :aria-pressed="model === tab.value"
-      class="inline-flex h-11 shrink-0 cursor-pointer items-center gap-sm rounded-pill border px-lg lg:h-8 md:rounded-control md:border-transparent"
+      class="inline-flex h-11 shrink-0 cursor-pointer items-center gap-sm rounded-pill border px-lg lg:h-8 lg:rounded-control lg:border-transparent"
       :class="
         model === tab.value
-          ? 'border-primary bg-primary-soft font-semibold text-primary md:bg-surface md:text-text'
-          : 'border-border bg-surface text-text-secondary md:bg-transparent'
+          ? 'border-primary bg-primary-soft font-semibold text-primary lg:bg-surface lg:text-text'
+          : 'border-border bg-surface text-text-secondary lg:bg-transparent'
       "
       @click="model = tab.value"
     >

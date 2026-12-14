@@ -51,6 +51,7 @@ export interface SlipQuery {
   from?: string
   to?: string
   paymentStatus?: PaymentStatus
+  contactId?: string
   page?: number
   pageSize?: number
 }

@@ -1,19 +1,19 @@
 <script setup lang="ts">
 import StatusBadge from '@/components/ui/StatusBadge.vue'
-import { initials } from '@/core/utils/format'
+import { initials, rupiah } from '@/core/utils/format'
 import { formatWhatsApp } from '@/core/utils/slip-rules'
 import type { Contact } from '@/types/contact'
 
-defineProps<{ contact: Contact }>()
+defineProps<{ contact: Contact; debt?: { total: number; unpaid: number; all: number } }>()
 defineEmits<{ makeDefault: []; edit: []; remove: [] }>()
 const action = 'inline-flex min-h-11 cursor-pointer items-center px-xs font-semibold'
 </script>
 
 <template>
   <tr
-    class="h-16 border-b border-border max-md:flex max-md:h-auto max-md:flex-col max-md:gap-xs max-md:rounded-card max-md:border max-md:bg-surface max-md:p-lg"
+    class="h-16 border-b border-border max-lg:flex max-lg:h-auto max-lg:flex-col max-lg:gap-xs max-lg:rounded-card max-lg:border max-lg:bg-surface max-lg:p-lg"
   >
-    <td class="px-page py-sm max-md:p-0">
+    <td class="px-page py-sm max-lg:p-0">
       <div class="flex items-center gap-md">
         <span
           class="grid size-9 shrink-0 place-items-center rounded-pill bg-primary-soft text-caption font-semibold text-primary-dark"
@@ -29,14 +29,24 @@ const action = 'inline-flex min-h-11 cursor-pointer items-center px-xs font-semi
         </div>
       </div>
     </td>
-    <td class="px-md text-text-secondary max-md:p-0">
+    <td class="px-md text-text-secondary max-lg:p-0">
       {{ contact.type === 'Supplier' ? 'Pemasok' : 'Pelanggan' }}
     </td>
-    <td class="px-md whitespace-nowrap max-md:p-0">
+    <td class="px-md whitespace-nowrap max-lg:p-0">
       {{ contact.whatsAppNumber ? formatWhatsApp(contact.whatsAppNumber) : '—' }}
     </td>
-    <td class="px-page max-md:p-0">
-      <div class="flex flex-wrap justify-end gap-x-xl max-md:justify-start">
+    <td class="px-md text-right whitespace-nowrap max-lg:p-0 max-lg:text-left">
+      <span class="text-label text-text-secondary lg:hidden">Belum dibayar </span>
+      <template v-if="debt">
+        <p class="font-semibold">{{ rupiah(debt.total) }}</p>
+        <p class="text-caption text-text-secondary">
+          {{ debt.unpaid ? `${debt.unpaid} nota` : debt.all ? 'Semua lunas' : 'Belum ada nota' }}
+        </p>
+      </template>
+      <template v-else>—</template>
+    </td>
+    <td class="px-page max-lg:p-0">
+      <div class="flex flex-wrap justify-end gap-x-xl max-lg:justify-start">
         <button
           v-if="!contact.isDefault"
           type="button"

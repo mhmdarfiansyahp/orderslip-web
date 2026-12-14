@@ -15,8 +15,9 @@ const props = defineProps<{
     paymentStatus: PaymentStatus
   }
   busy: boolean
+  downloading?: boolean
 }>()
-defineEmits<{ pay: [] }>()
+defineEmits<{ pay: []; download: [] }>()
 
 const router = useRouter()
 const open = () => router.push(`/slips/${props.slip.id}`)
@@ -26,40 +27,52 @@ const open = () => router.push(`/slips/${props.slip.id}`)
 <template>
   <tr
     tabindex="0"
-    class="h-row cursor-pointer border-b border-border hover:bg-background focus-visible:ring-inset max-md:grid max-md:h-auto max-md:grid-cols-2 max-md:items-center max-md:gap-xs max-md:rounded-card max-md:border max-md:bg-surface max-md:p-lg"
+    class="h-row cursor-pointer border-b border-border hover:bg-background focus-visible:ring-inset max-lg:grid max-lg:h-auto max-lg:grid-cols-2 max-lg:items-center max-lg:gap-xs max-lg:rounded-card max-lg:border max-lg:bg-surface max-lg:p-lg"
     @click="open"
     @keydown.enter.self="open"
   >
-    <td class="px-page font-semibold max-md:order-1 max-md:p-0">{{ slip.number }}</td>
-    <td class="px-md text-text-secondary max-md:order-4 max-md:p-0">
-      <span class="max-md:hidden">{{ longDate(slip.slipDate) }}</span>
-      <span class="text-label md:hidden">{{ shortDate(slip.slipDate) }}</span>
+    <td class="px-page font-semibold whitespace-nowrap max-lg:order-1 max-lg:p-0">
+      {{ slip.number }}
     </td>
-    <td class="px-md max-md:order-3 max-md:col-span-2 max-md:p-0">{{ slip.contactName }}</td>
-    <td class="px-md text-right font-semibold whitespace-nowrap max-md:order-5 max-md:p-0">
+    <td class="px-md whitespace-nowrap text-text-secondary max-lg:order-4 max-lg:p-0">
+      <span class="max-xl:hidden">{{ longDate(slip.slipDate) }}</span>
+      <span class="max-lg:text-label xl:hidden">{{ shortDate(slip.slipDate) }}</span>
+    </td>
+    <td class="px-md max-lg:order-3 max-lg:col-span-2 max-lg:p-0">{{ slip.contactName }}</td>
+    <td class="px-md text-right font-semibold whitespace-nowrap max-lg:order-5 max-lg:p-0">
       {{ rupiah(slip.total) }}
     </td>
-    <td class="px-md max-md:order-2 max-md:justify-self-end max-md:p-0">
+    <td class="px-md max-lg:order-2 max-lg:justify-self-end max-lg:p-0">
       <PaymentBadge :status="slip.paymentStatus" />
     </td>
     <td
-      class="px-page py-sm max-md:order-6 max-md:col-span-2 max-md:p-0"
+      class="px-page py-sm max-lg:order-6 max-lg:col-span-2 max-lg:p-0"
       @click.stop
       @keydown.enter.stop
     >
       <AppButton
         v-if="slip.paymentStatus !== 'Paid'"
         variant="outline"
-        class="w-36 max-md:w-full"
+        class="w-36 max-lg:w-full"
         :loading="busy"
         @click="$emit('pay')"
       >
         Tandai lunas
       </AppButton>
-      <!-- shortcut: desain memakai "Unduh gambar" di sini, tambah saat ekspor PNG dibuat. -->
-      <AppButton v-else variant="outline" class="w-36 max-md:w-full" :to="`/slips/${slip.id}`">
-        Lihat detail
-      </AppButton>
+      <!-- Nota lunas: unduh gambar di layar lebar, lihat detail di HP. -->
+      <template v-else>
+        <AppButton
+          variant="outline"
+          class="w-36 max-lg:hidden"
+          :loading="downloading"
+          @click="$emit('download')"
+        >
+          Unduh gambar
+        </AppButton>
+        <AppButton variant="outline" class="w-full lg:hidden" :to="`/slips/${slip.id}`">
+          Lihat detail
+        </AppButton>
+      </template>
     </td>
   </tr>
 </template>

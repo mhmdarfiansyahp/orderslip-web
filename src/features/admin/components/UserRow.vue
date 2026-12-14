@@ -9,9 +9,9 @@ defineEmits<{ toggle: [] }>()
 
 <template>
   <tr
-    class="h-16 border-b border-border max-md:flex max-md:h-auto max-md:flex-col max-md:items-start max-md:gap-xs max-md:rounded-card max-md:border max-md:bg-surface max-md:p-lg"
+    class="h-16 border-b border-border max-lg:flex max-lg:h-auto max-lg:flex-col max-lg:items-start max-lg:gap-xs max-lg:rounded-card max-lg:border max-lg:bg-surface max-lg:p-lg"
   >
-    <td class="px-page py-sm max-md:p-0">
+    <td class="px-page py-sm max-lg:p-0">
       <div class="flex items-center gap-md">
         <span
           class="grid size-9 shrink-0 place-items-center rounded-pill bg-muted text-caption font-semibold text-text-strong"
@@ -24,24 +24,24 @@ defineEmits<{ toggle: [] }>()
         </div>
       </div>
     </td>
-    <td class="px-md max-md:p-0">
+    <td class="px-md max-lg:p-0">
       <StatusBadge
         :label="user.role === 'SuperAdmin' ? 'Super admin' : 'Owner'"
         :tone="user.role === 'SuperAdmin' ? 'info' : 'neutral'"
       />
     </td>
-    <td class="px-md max-md:p-0">{{ user.businessName ?? '—' }}</td>
-    <td class="px-md max-md:p-0">
+    <td class="px-md max-lg:p-0">{{ user.businessName ?? '—' }}</td>
+    <td class="px-md max-lg:p-0">
       <StatusBadge
         :label="user.isActive ? 'Aktif' : 'Nonaktif'"
         :tone="user.isActive ? 'success' : 'neutral'"
       />
     </td>
-    <td class="px-md text-text-secondary max-md:p-0">
-      <span class="md:hidden">Login terakhir: </span
+    <td class="px-md text-text-secondary max-lg:p-0">
+      <span class="lg:hidden">Login terakhir: </span
       >{{ user.lastLoginAt ? dateTime(user.lastLoginAt) : '—' }}
     </td>
-    <td class="px-page text-right max-md:p-0">
+    <td class="px-page text-right max-lg:p-0">
       <span v-if="isSelf" class="text-text-secondary">—</span>
       <button
         v-else
