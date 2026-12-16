@@ -25,7 +25,7 @@ watch(contacts, (list) =>
     // Gagal: kolom tetap "—", daftar kontak tidak ikut gagal.
     const slips = await listAllSlips({ contactId: id }).catch(() => null)
     if (!slips) return
-    const unpaid = slips.filter((s) => s.paymentStatus === 'Unpaid')
+    const unpaid = slips.filter((s) => s.paymentStatus !== 'Paid')
     debts.value[id] = {
       total: unpaid.reduce((sum, s) => sum + s.total, 0),
       unpaid: unpaid.length,
@@ -95,9 +95,12 @@ async function remove(contact: Contact) {
 <template>
   <PageHeader
     title="Kontak"
-    subtitle="Penerima nota (Kepada Yth.). Nomor WhatsApp dipakai saat membagikan nota dari aplikasi HP."
+    subtitle="Penerima nota (Kepada Yth.)."
+    subtitle-more="Nomor WhatsApp dipakai saat membagikan nota dari aplikasi HP."
   >
-    <AppButton @click="editing = {}">Tambah kontak</AppButton>
+    <AppButton @click="editing = {}">
+      <span>Tambah<span class="max-lg:sr-only"> kontak</span></span>
+    </AppButton>
   </PageHeader>
 
   <DataTable

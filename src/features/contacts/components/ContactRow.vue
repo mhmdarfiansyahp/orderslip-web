@@ -29,20 +29,31 @@ const action = 'inline-flex min-h-11 cursor-pointer items-center px-xs font-semi
         </div>
       </div>
     </td>
-    <td class="px-md text-text-secondary max-lg:p-0">
+    <td class="px-md text-text-secondary max-lg:hidden">
       {{ contact.type === 'Supplier' ? 'Pemasok' : 'Pelanggan' }}
     </td>
-    <td class="px-md whitespace-nowrap max-lg:p-0">
+    <td class="hidden p-0 max-lg:block">
+      {{ contact.type === 'Supplier' ? 'Pemasok' : 'Pelanggan' }}
+      <template v-if="contact.whatsAppNumber">
+        · {{ formatWhatsApp(contact.whatsAppNumber) }}</template
+      >
+    </td>
+    <td class="px-md whitespace-nowrap max-lg:hidden">
       {{ contact.whatsAppNumber ? formatWhatsApp(contact.whatsAppNumber) : '—' }}
     </td>
-    <td class="px-md text-right whitespace-nowrap max-lg:p-0 max-lg:text-left">
-      <span class="text-label text-text-secondary lg:hidden">Belum dibayar </span>
-      <template v-if="debt">
+    <td
+      class="px-md text-right whitespace-nowrap max-lg:flex max-lg:items-center max-lg:justify-between max-lg:p-0"
+    >
+      <span class="text-label text-text-secondary lg:hidden">Belum dibayar</span>
+      <div v-if="debt">
         <p class="font-semibold">{{ rupiah(debt.total) }}</p>
         <p class="text-caption text-text-secondary">
-          {{ debt.unpaid ? `${debt.unpaid} nota` : debt.all ? 'Semua lunas' : 'Belum ada nota' }}
+          <template v-if="debt.unpaid"
+            >{{ debt.unpaid }} nota<span class="lg:hidden"> belum dibayar</span></template
+          >
+          <template v-else>{{ debt.all ? 'Semua lunas' : 'Belum ada nota' }}</template>
         </p>
-      </template>
+      </div>
       <template v-else>—</template>
     </td>
     <td class="px-page max-lg:p-0">

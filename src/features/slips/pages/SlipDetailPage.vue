@@ -14,7 +14,7 @@ import { formatNumber, longDate, rupiah, stamp, weekdayDate } from '@/core/utils
 import { countsAsQty, formatWhatsApp, totalQty } from '@/core/utils/slip-rules'
 import { getContact } from '@/services/contact.service'
 import { deleteSlip, getSlip } from '@/services/slip.service'
-import NotaView from '../components/NotaView.vue'
+import NotaZoom from '../components/NotaZoom.vue'
 import { downloadNota } from '../nota-png'
 
 const route = useRoute()
@@ -93,14 +93,26 @@ const card = 'rounded-card border border-border bg-surface p-page'
     <PageHeader
       :title="`Nota ${slip.number}`"
       :subtitle="`Kepada Yth. ${slip.contactName} · ${longDate(slip.slipDate)}`"
+      actions-class="max-lg:grid max-lg:w-full max-lg:grid-cols-2"
     >
       <template #badge><PaymentBadge :status="slip.paymentStatus" /></template>
       <AppButton variant="outline" @click="print">Cetak</AppButton>
       <AppButton variant="outline" :loading="downloading" @click="download">Unduh gambar</AppButton>
-      <AppButton v-if="slip.paymentStatus !== 'Paid'" :loading="busyId === id" @click="pay(slip)">
+      <AppButton
+        v-if="slip.paymentStatus !== 'Paid'"
+        class="max-lg:order-first max-lg:col-span-2"
+        :loading="busyId === id"
+        @click="pay(slip)"
+      >
         Tandai lunas
       </AppButton>
-      <AppButton v-else variant="outline" :loading="busyId === id" @click="unpay(slip)">
+      <AppButton
+        v-else
+        variant="outline"
+        class="max-lg:order-first max-lg:col-span-2"
+        :loading="busyId === id"
+        @click="unpay(slip)"
+      >
         Batalkan lunas
       </AppButton>
     </PageHeader>
@@ -109,9 +121,12 @@ const card = 'rounded-card border border-border bg-surface p-page'
     <div class="grid items-start gap-page xl:grid-cols-[1fr_340px]">
       <section :class="card" class="bg-background max-md:p-sm">
         <p class="mb-lg text-center text-label text-text-secondary">
-          Pratinjau nota, sama seperti gambar yang dikirim ke WhatsApp
+          <span class="max-lg:hidden"
+            >Pratinjau nota, sama seperti gambar yang dikirim ke WhatsApp</span
+          >
+          <span class="lg:hidden">Pratinjau nota. Ketuk untuk memperbesar.</span>
         </p>
-        <NotaView :slip="slip" />
+        <NotaZoom :slip="slip" />
       </section>
       <div class="flex flex-col gap-lg">
         <section :class="card">

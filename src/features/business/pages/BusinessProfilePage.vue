@@ -144,12 +144,12 @@ const shown = (key: keyof typeof form) => (submitted.value ? errors.value[key] :
             Nomor dibuat otomatis berurutan di aplikasi HP.
           </p>
         </div>
-        <div class="flex flex-wrap items-end gap-md">
+        <div class="flex flex-col gap-md lg:flex-row lg:items-end">
           <AppInput
             v-model="form.slipPrefix"
             label="Prefix (wajib)"
             maxlength="5"
-            class="md:w-28"
+            class="lg:w-28"
             :error="shown('slipPrefix')"
           />
           <p
@@ -178,15 +178,25 @@ const shown = (key: keyof typeof form) => (submitted.value ? errors.value[key] :
           :error="shown('footerText')"
         />
       </fieldset>
-      <div class="flex flex-wrap items-center justify-between gap-md bg-background p-page">
-        <p class="text-text-secondary" aria-live="polite">
+      <div
+        class="flex flex-wrap items-center justify-between gap-md bg-background p-page max-lg:flex-col max-lg:items-stretch"
+      >
+        <p class="text-text-secondary max-lg:order-last" aria-live="polite">
           {{ changes ? `${changes} perubahan belum disimpan.` : 'Tidak ada perubahan.' }}
         </p>
-        <div class="flex flex-wrap gap-md">
-          <AppButton variant="outline" :disabled="!changes || saving" @click="reset()"
+        <div class="flex flex-wrap gap-md max-lg:grid max-lg:grid-cols-2 max-lg:gap-sm">
+          <AppButton
+            variant="outline"
+            class="max-lg:h-auto max-lg:min-h-11 max-lg:px-xs max-lg:whitespace-normal"
+            :disabled="!changes || saving"
+            @click="reset()"
             >Batalkan perubahan</AppButton
           >
-          <AppButton type="submit" :disabled="!changes" :loading="saving"
+          <AppButton
+            type="submit"
+            class="max-lg:order-first max-lg:h-auto max-lg:min-h-11 max-lg:px-xs max-lg:whitespace-normal"
+            :disabled="!changes"
+            :loading="saving"
             >Simpan perubahan</AppButton
           >
         </div>

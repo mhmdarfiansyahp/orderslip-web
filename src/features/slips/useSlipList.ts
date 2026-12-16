@@ -3,7 +3,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { alertError } from '@/composables/useAlert'
 import { useAsync } from '@/composables/useAsync'
 import { errorMessage } from '@/core/api/api-error'
-import { downloadCsv } from '@/core/utils/csv'
+import { downloadXlsx } from '@/core/utils/xlsx'
 import { debounce } from '@/core/utils/debounce'
 import { listAllSlips, listSlips } from '@/services/slip.service'
 import type { SlipSummary } from '@/types/slip'
@@ -55,18 +55,16 @@ export function useSlipList() {
   onScopeDispose(() => media.removeEventListener('change', onMedia))
 
   const dates = () => ({ from: param('from') || undefined, to: param('to') || undefined })
-  const paymentStatus = () =>
-    status.value === 'belum'
-      ? ('Unpaid' as const)
-      : status.value === 'lunas'
-        ? ('Paid' as const)
-        : undefined
+  const paymentStatus = () => (status.value === 'lunas' ? ('Paid' as const) : undefined)
+  // "Belum dibayar" = semua yang belum Paid (termasuk DownPayment dan Credit), sama dengan
+  // Ringkasan. API hanya menerima satu status, jadi tab itu disaring di sini.
   const matches = (s: SlipSummary) =>
+    (status.value !== 'belum' || s.paymentStatus !== 'Paid') &&
     `${s.number} ${s.contactName}`.toLowerCase().includes(param('q').toLowerCase())
 
   const { data, error, loading, showSkeleton, reload } = useAsync(async (signal) => {
     const base = dates()
-    const count = (p?: 'Unpaid' | 'Paid') =>
+    const count = (p?: 'Paid') =>
       listSlips({ ...base, paymentStatus: p, pageSize: 1 }, signal).then((r) => r.totalCount)
     const filter = { ...base, paymentStatus: paymentStatus() }
     const end = page.value * PAGE_SIZE
@@ -74,7 +72,7 @@ export function useSlipList() {
     const slice = (all: SlipSummary[]) => ({ items: all.slice(start, end), totalCount: all.length })
     // API membatasi pageSize 100, lebih dari itu ambil semua halaman.
     const list =
-      param('q') || (isMobile.value && end > 100)
+      param('q') || status.value === 'belum' || (isMobile.value && end > 100)
         ? listAllSlips(filter, signal).then((all) => slice(all.filter(matches)))
         : listSlips(
             {
@@ -84,22 +82,17 @@ export function useSlipList() {
             },
             signal,
           )
-    const [result, all, unpaid, paid] = await Promise.all([
-      list,
-      count(),
-      count('Unpaid'),
-      count('Paid'),
-    ])
-    return { ...result, counts: { all, unpaid, paid } }
+    const [result, all, paid] = await Promise.all([list, count(), count('Paid')])
+    return { ...result, counts: { all, unpaid: all - paid, paid } }
   })
   watch([() => route.fullPath, isMobile], () => route.path === '/slips' && reload())
 
   const exporting = ref(false)
-  async function exportCsv() {
+  async function exportExcel() {
     exporting.value = true
     try {
       const all = await listAllSlips({ ...dates(), paymentStatus: paymentStatus() })
-      downloadCsv('riwayat-nota.csv', [
+      downloadXlsx('riwayat-nota.xlsx', [
         ['No. Nota', 'Tanggal', 'Kepada Yth.', 'Total', 'Status'],
         ...all
           .filter(matches)
@@ -112,7 +105,7 @@ export function useSlipList() {
           ]),
       ])
     } catch (e) {
-      alertError(errorMessage(e), exportCsv)
+      alertError(errorMessage(e), exportExcel)
     } finally {
       exporting.value = false
     }
@@ -133,6 +126,6 @@ export function useSlipList() {
     showSkeleton,
     reload,
     exporting,
-    exportCsv,
+    exportExcel,
   }
 }

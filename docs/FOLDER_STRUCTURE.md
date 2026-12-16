@@ -64,7 +64,8 @@ orderslip-web/
     │   └── utils/
     │       ├── format.ts           // rupiah, qty koma, tanggal Indonesia (Intl)
     │       ├── debounce.ts         // untuk kotak cari
-    │       ├── csv.ts              // ekspor riwayat nota
+    │       ├── xlsx.ts              // ekspor riwayat nota ke Excel, tanpa pustaka
+    │       ├── xlsx.check.ts       // cek: node src/core/utils/xlsx.check.ts
     │       ├── slip-rules.ts       // Total Qty dan nomor WhatsApp
     │       └── slip-rules.check.ts // cek: node src/core/utils/slip-rules.check.ts
     │
@@ -108,7 +109,7 @@ orderslip-web/
         │   └── components/         // MonthlyChart, TopItems
         ├── slips/                  // Owner › Riwayat nota
         │   ├── pages/              // SlipListPage, SlipDetailPage
-        │   ├── components/         // SlipFilters, NotaView (pratinjau, cetak, PNG)
+        │   ├── components/         // SlipFilters, NotaView (pratinjau, cetak, PNG), NotaZoom (perbesar di HP/tablet)
         │   ├── useSlipList.ts      // filter di URL, data, muat lagi, ekspor
         │   └── nota-png.ts         // unduh gambar nota
         ├── items/                  // Owner › Barang & Satuan
