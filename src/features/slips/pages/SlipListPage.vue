@@ -29,7 +29,7 @@ const {
   showSkeleton,
   reload,
   exporting,
-  exportCsv,
+  exportExcel,
 } = useSlipList()
 const { busyId, pay } = useMarkPaid(reload)
 
@@ -53,9 +53,23 @@ function clearSearch() {
 </script>
 
 <template>
-  <PageHeader title="Riwayat Nota" subtitle="Semua nota yang dibuat dari aplikasi OrderSlip di HP.">
-    <AppButton variant="outline" :loading="exporting" loading-text="Menyiapkan…" @click="exportCsv">
-      Ekspor Excel
+  <PageHeader
+    title="Riwayat Nota"
+    :subtitle="
+      isMobile
+        ? data
+          ? `${data.counts.all} nota dari aplikasi HP`
+          : 'Nota dari aplikasi HP'
+        : 'Semua nota yang dibuat dari aplikasi OrderSlip di HP.'
+    "
+  >
+    <AppButton
+      variant="outline"
+      :loading="exporting"
+      loading-text="Menyiapkan…"
+      @click="exportExcel"
+    >
+      <span>Ekspor<span class="max-lg:sr-only"> Excel</span></span>
     </AppButton>
   </PageHeader>
 

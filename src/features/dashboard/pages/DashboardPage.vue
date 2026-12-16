@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
+import { Calendar } from 'lucide-vue-next'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import SlipRow from '@/components/slip/SlipRow.vue'
 import SlipTableHead from '@/components/slip/SlipTableHead.vue'
@@ -36,8 +37,20 @@ const change = computed(() => {
 </script>
 
 <template>
-  <PageHeader title="Ringkasan" subtitle="Gambaran belanja dan nota usaha Anda.">
-    <AppSelect v-model="selected" label="Pilih bulan" hide-label :options="months" class="w-52" />
+  <PageHeader
+    title="Ringkasan"
+    subtitle="Gambaran belanja dan nota usaha Anda."
+    actions-class="max-md:w-full"
+  >
+    <AppSelect
+      v-model="selected"
+      label="Pilih bulan"
+      hide-label
+      picker
+      :icon="Calendar"
+      :options="months"
+      class="w-52 max-md:w-full"
+    />
   </PageHeader>
 
   <div class="grid gap-lg md:grid-cols-2 xl:grid-cols-4">
@@ -58,7 +71,7 @@ const change = computed(() => {
       label="Jumlah nota"
       :loading="loading"
       :value="`${data?.monthSlipCount ?? 0} nota`"
-      note="Di bulan yang dipilih"
+      :note="data ? `Dikirim bulan ${monthName(data.year, data.month)}` : 'Di bulan yang dipilih'"
     />
     <!-- shortcut: satuan campuran dijumlahkan apa adanya, sama dengan angka dari API. -->
     <StatCard
@@ -81,7 +94,7 @@ const change = computed(() => {
   </div>
 
   <DataTable
-    class="mt-page"
+    class="mt-page max-lg:border max-lg:bg-surface max-lg:p-lg"
     caption="Nota belum dibayar"
     :loading="loading"
     :skeleton="loading"
@@ -91,15 +104,17 @@ const change = computed(() => {
     @retry="reload"
   >
     <template #filters>
-      <div>
+      <div class="max-lg:flex max-lg:min-h-11 max-lg:items-center">
         <h2 class="text-section-title font-semibold">Nota belum dibayar</h2>
-        <p class="text-label text-text-secondary">Tandai lunas setelah dibayar cash.</p>
+        <p class="text-label text-text-secondary max-lg:hidden">
+          Tandai lunas setelah dibayar cash.
+        </p>
       </div>
       <RouterLink
         to="/slips"
         class="inline-flex min-h-11 items-center font-semibold text-primary hover:underline"
       >
-        Lihat semua nota
+        <span>Lihat semua<span class="max-md:sr-only"> nota</span></span>
       </RouterLink>
     </template>
     <template #head><SlipTableHead /></template>

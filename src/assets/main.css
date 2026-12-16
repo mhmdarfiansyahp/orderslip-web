@@ -144,6 +144,53 @@ input:autofill {
   -webkit-text-fill-color: var(--color-text);
 }
 
+/* Daftar pilihan filter tanggal/bulan. Browser tanpa base-select memakai daftar bawaannya. */
+@supports (appearance: base-select) {
+  select.app-picker,
+  select.app-picker::picker(select) {
+    appearance: base-select;
+  }
+  select.app-picker {
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+  }
+  select.app-picker::picker-icon {
+    display: none;
+  }
+  select.app-picker::picker(select) {
+    margin-block: var(--spacing-xs);
+    padding: var(--spacing-xs);
+    min-width: anchor-size(width);
+    max-height: 20rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+  }
+  select.app-picker option {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-inline: var(--spacing-md);
+    border-radius: var(--radius-control);
+    cursor: pointer;
+  }
+  select.app-picker option::checkmark {
+    display: none;
+  }
+  select.app-picker option:hover,
+  select.app-picker option:focus-visible {
+    background: var(--color-background);
+    outline: none;
+    box-shadow: none;
+  }
+  select.app-picker option:checked {
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+    font-weight: 600;
+  }
+}
+
 /* Cetak: hanya nota (.print-area) */
 @media print {
   body * {

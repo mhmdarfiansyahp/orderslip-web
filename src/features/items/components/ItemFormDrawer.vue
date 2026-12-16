@@ -16,13 +16,15 @@ const props = defineProps<{ item?: Item; items: Item[]; units: Unit[] }>()
 const emit = defineEmits<{ close: []; saved: [name: string] }>()
 
 const units = ref([...props.units])
+// Yang diketik adalah posisi (nomor di daftar), bukan sortOrder mentah yang bisa bolong atau ganda.
+const position = props.item
+  ? props.items.findIndex((i) => i.id === props.item!.id) + 1
+  : props.items.length + 1
 const form = reactive({
   name: props.item?.name ?? '',
   unitId: props.item?.unitId ?? props.units[0]?.id ?? '',
   price: props.item?.price ?? 0,
-  sortOrder: String(
-    props.item?.sortOrder ?? Math.max(0, ...props.items.map((i) => i.sortOrder)) + 1,
-  ),
+  sortOrder: String(position),
   isActive: props.item?.isActive ?? true,
 })
 const options = computed(() =>
@@ -63,6 +65,7 @@ async function addUnit() {
 }
 
 async function save() {
+  if (saving.value) return
   nameTouched.value = true
   errors.value = [
     ...(nameError.value ? [{ field: 'item-name', message: nameError.value }] : []),
@@ -75,17 +78,37 @@ async function save() {
     unitId: form.unitId,
     categoryId: props.item?.categoryId ?? null,
     price: form.price,
-    sortOrder: Math.trunc(Number(form.sortOrder)) || 0,
+    sortOrder: props.item?.sortOrder ?? Math.max(0, ...props.items.map((i) => i.sortOrder)) + 1,
     isActive: form.isActive,
   }
   try {
-    await (props.item ? updateItem(props.item.id, body) : createItem(body))
+    const last = props.items.length + (props.item ? 0 : 1)
+    // Kosong atau bukan angka = urutan tidak diubah.
+    const target = Math.min(Math.max(Math.trunc(Number(form.sortOrder)) || position, 1), last)
+    if (props.item) {
+      if (target === position) await updateItem(props.item.id, body)
+      else await moveTo(props.item, body, target)
+    } else {
+      const created = await createItem(body)
+      if (target !== position) await moveTo(created, body, target)
+    }
     emit('saved', body.name)
   } catch (e) {
     errors.value = [{ message: errorMessage(e) }]
   } finally {
     saving.value = false
   }
+}
+
+/** Pindah ke posisi yang diketik, barang lain bergeser. Tanpa ini dua barang bisa bernomor sama. */
+// shortcut: PUT berurutan, gagal di tengah meninggalkan urutan setengah jadi. Ganti saat API punya endpoint urutan.
+async function moveTo(item: Item, body: Parameters<typeof updateItem>[1], target: number) {
+  const order = props.items.filter((i) => i.id !== item.id)
+  order.splice(target - 1, 0, item)
+  await updateItem(item.id, { ...body, sortOrder: target })
+  for (const [i, other] of order.entries())
+    if (other.id !== item.id && other.sortOrder !== i + 1)
+      await updateItem(other.id, { ...other, sortOrder: i + 1 })
 }
 </script>
 

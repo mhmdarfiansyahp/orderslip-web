@@ -21,6 +21,7 @@ npm run type-check   # vue-tsc --build
 npm run lint         # oxlint lalu eslint, keduanya --fix (mengubah file)
 npm run format       # prettier, hanya src/
 node src/core/utils/slip-rules.check.ts   # cek aturan Total Qty dan nomor WhatsApp
+node src/core/utils/xlsx.check.ts         # cek penulis file .xlsx
 ```
 
 Belum ada test runner.
@@ -31,9 +32,9 @@ Semua halaman di desain sudah dibuat. Yang sengaja belum ada ditandai komentar `
 
 - Kolom "Belum dibayar" per kontak dihitung di web (satu permintaan nota per kontak).
 - Template usaha hanya baca, datanya `src/data/templates.json`.
-- Cari nota dan ekspor (CSV) dikerjakan di browser dengan mengambil semua halaman.
+- Cari nota dan ekspor (.xlsx, `core/utils/xlsx.ts`) dikerjakan di browser dengan mengambil semua halaman.
 - Badge pembayaran menampilkan `DownPayment` dan `Credit` sebagai "Belum dibayar".
-- Pemilih tanggal dan bulan memakai `<select>` bawaan, bukan tombol listbox di desain.
+- Pemilih tanggal dan bulan adalah `<select>` bergaya (`AppSelect picker`); daftar pilihannya baru bergaya di browser yang mendukung `appearance: base-select`.
 
 ## Sumber rencana dan desain
 

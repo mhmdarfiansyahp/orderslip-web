@@ -36,6 +36,7 @@ defineExpose({ focusSearch: () => searchBox.value?.focus() })
       v-model="month"
       label="Tanggal"
       :icon="Calendar"
+      picker
       :options="months"
       class="max-lg:w-full lg:w-56"
     />

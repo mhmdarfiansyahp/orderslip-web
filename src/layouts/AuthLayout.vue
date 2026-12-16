@@ -32,7 +32,7 @@ const benefits = [
       </ul>
       <p class="mt-main text-label">© 2026 OrderSlip</p>
     </aside>
-    <main class="flex items-center justify-center p-lg">
+    <main class="flex items-center justify-center p-lg max-md:items-start max-md:pt-14">
       <slot />
     </main>
   </div>

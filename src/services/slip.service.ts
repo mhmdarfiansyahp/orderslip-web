@@ -5,7 +5,8 @@ import type { Slip, SlipQuery, SlipSummary } from '@/types/slip'
 export const listSlips = async (params: SlipQuery, signal?: AbortSignal) =>
   (await http.get<PagedResult<SlipSummary>>('/api/slips', { params, signal })).data
 
-// shortcut: ambil semua halaman untuk cari dan ekspor, ganti ke parameter q saat API punya.
+// shortcut: ambil semua halaman untuk cari, ekspor, dan tab "Belum dibayar". Ganti saat API
+// punya parameter q dan filter "belum lunas" (semua status selain Paid).
 export async function listAllSlips(params: SlipQuery, signal?: AbortSignal) {
   const all: SlipSummary[] = []
   for (let page = 1; ; page++) {

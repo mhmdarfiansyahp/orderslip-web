@@ -97,9 +97,13 @@ async function remove(item: Item) {
 <template>
   <PageHeader
     title="Barang"
+    inline
     subtitle="Daftar barang dan harga terakhir yang muncul di aplikasi HP saat membuat nota."
+    subtitle-short="Daftar barang yang bisa dipilih saat membuat nota."
   >
-    <AppButton :disabled="!data" @click="editing = {}">Tambah barang</AppButton>
+    <AppButton :disabled="!data" @click="editing = {}"
+      ><span>Tambah<span class="max-lg:sr-only"> barang</span></span></AppButton
+    >
   </PageHeader>
 
   <DataTable
@@ -153,7 +157,9 @@ async function remove(item: Item) {
       </EmptyState>
     </template>
     <template #footer
-      >{{ items.length }} barang · urutan sama dengan tampilan di aplikasi HP</template
+      >{{ items.length }} barang · urutan sama dengan tampilan di aplikasi HP<span class="lg:hidden"
+        >. Atur urutan lewat “Ubah”.</span
+      ></template
     >
   </DataTable>
 
