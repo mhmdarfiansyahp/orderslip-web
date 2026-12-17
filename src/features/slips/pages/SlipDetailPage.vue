@@ -67,7 +67,7 @@ async function remove() {
   const number = slip.value!.number
   const ok = await confirmDanger(
     `Hapus nota ${number}?`,
-    'Nota dihapus dari riwayat dan ringkasan. Tindakan ini tidak bisa dibatalkan.',
+    `Nota untuk ${slip.value!.contactName} senilai ${rupiah(slip.value!.total)} akan dihapus dari riwayat dan ringkasan. Tindakan ini tidak bisa dibatalkan.`,
     'Ya, hapus nota',
   )
   if (!ok) return
@@ -149,7 +149,7 @@ const card = 'rounded-card border border-border bg-surface p-page'
             </div>
             <div v-if="slip.paidAt">
               <dt>Dibayar</dt>
-              <dd>{{ stamp(slip.paidAt) }}</dd>
+              <dd>{{ weekdayDate(slip.paidAt) }}, {{ clock(slip.paidAt) }}</dd>
             </div>
             <div>
               <dt>Kepada Yth.</dt>

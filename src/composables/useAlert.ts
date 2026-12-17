@@ -5,13 +5,14 @@ const target = () => document.querySelector<HTMLElement>('dialog[open]') ?? docu
 const base = { confirmButtonColor: 'var(--color-primary)', reverseButtons: true }
 
 /** Sukses singkat. Dengan `undo`, tampil tombol "Urungkan" (5 detik). */
-export async function alertSuccess(title: string, undo?: () => void) {
+export async function alertSuccess(title: string, undo?: () => void, text?: string) {
   const result = await Swal.fire({
     ...base,
     target: target(),
     icon: 'success',
     iconColor: 'var(--color-success)',
     title,
+    text,
     timer: undo ? 5000 : 2000,
     timerProgressBar: true,
     showConfirmButton: !!undo,
