@@ -110,6 +110,21 @@
   padding: 40px 32px 32px;
   font-family: var(--font-sans);
 }
+.swal2-popup .swal2-icon {
+  margin-top: 0;
+}
+/* !important: SweetAlert2 menulis iconColor sebagai style inline. */
+.swal2-icon.swal2-warning {
+  border-color: color-mix(in srgb, var(--color-warning) 40%, white) !important;
+}
+.swal2-icon.swal2-success .swal2-success-ring {
+  border-color: color-mix(in srgb, var(--color-success) 30%, white) !important;
+}
+.swal2-styled.swal2-cancel:focus {
+  box-shadow:
+    0 0 0 2px var(--color-surface),
+    0 0 0 4px var(--color-primary);
+}
 .swal2-title {
   font-size: var(--text-total-amount);
   font-weight: 600;

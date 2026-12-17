@@ -1,5 +1,6 @@
 import { ref } from 'vue'
 import { errorMessage } from '@/core/api/api-error'
+import { clock, weekdayLongDate } from '@/core/utils/format'
 import { markPaid, markUnpaid } from '@/services/slip.service'
 import { alertError, alertSuccess } from './useAlert'
 
@@ -23,7 +24,11 @@ export function useMarkPaid(reload: () => unknown) {
 
   async function pay(slip: { id: string; number: string }) {
     if (await run(slip.id, markPaid))
-      alertSuccess(`${slip.number} ditandai lunas`, () => run(slip.id, markUnpaid))
+      alertSuccess(
+        `${slip.number} ditandai lunas`,
+        () => run(slip.id, markUnpaid),
+        `Dibayar ${weekdayLongDate(new Date().toISOString())}, ${clock(new Date().toISOString())}. Status nota di riwayat dan ringkasan sudah diperbarui.`,
+      )
   }
 
   async function unpay(slip: { id: string; number: string }) {

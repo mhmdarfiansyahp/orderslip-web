@@ -24,6 +24,12 @@ export const weekdayDate = date({
   month: 'long',
   year: 'numeric',
 })
+export const weekdayLongDate = date({
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+})
 /** "21/11/2026 21:38:39", jam cetak di nota. */
 export function stamp(s: string | Date = new Date()) {
   const d = typeof s === 'string' ? toDate(s) : s
