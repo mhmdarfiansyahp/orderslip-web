@@ -10,6 +10,7 @@ const date = (options: Intl.DateTimeFormatOptions) => {
 }
 export const longDate = date({ day: 'numeric', month: 'long', year: 'numeric' })
 export const shortDate = date({ day: 'numeric', month: 'short', year: 'numeric' })
+export const clock = (s: string) => stamp(s).slice(11, 16)
 export const dateTime = date({
   day: 'numeric',
   month: 'short',

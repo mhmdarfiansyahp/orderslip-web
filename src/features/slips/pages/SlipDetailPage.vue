@@ -10,7 +10,7 @@ import { alertError, alertSuccess, confirmDanger } from '@/composables/useAlert'
 import { useAsync } from '@/composables/useAsync'
 import { useMarkPaid } from '@/composables/useMarkPaid'
 import { errorMessage, errorStatus } from '@/core/api/api-error'
-import { formatNumber, longDate, rupiah, stamp, weekdayDate } from '@/core/utils/format'
+import { clock, formatNumber, longDate, rupiah, stamp, weekdayDate } from '@/core/utils/format'
 import { countsAsQty, formatWhatsApp, totalQty } from '@/core/utils/slip-rules'
 import { getContact } from '@/services/contact.service'
 import { deleteSlip, getSlip } from '@/services/slip.service'
@@ -41,6 +41,11 @@ const print = () => window.print()
 const qtyUnit = computed(() => {
   const units = new Set(slip.value?.lines.filter(countsAsQty).map((l) => l.unitName))
   return units.size === 1 ? ` ${[...units][0]}` : ''
+})
+
+const sent = computed(() => {
+  const at = slip.value?.printedAt
+  return at ? `dikirim ${longDate(at)}, ${clock(at)}` : longDate(slip.value!.slipDate)
 })
 
 const downloading = ref(false)
@@ -92,7 +97,7 @@ const card = 'rounded-card border border-border bg-surface p-page'
   <template v-if="slip">
     <PageHeader
       :title="`Nota ${slip.number}`"
-      :subtitle="`Kepada Yth. ${slip.contactName} · ${longDate(slip.slipDate)}`"
+      :subtitle="`Kepada Yth. ${slip.contactName} · ${sent}`"
       actions-class="max-lg:grid max-lg:w-full max-lg:grid-cols-2"
     >
       <template #badge><PaymentBadge :status="slip.paymentStatus" /></template>
@@ -119,7 +124,7 @@ const card = 'rounded-card border border-border bg-surface p-page'
 
     <!-- Di HP tombol aksi di atas pratinjau (urutan DOM), info di bawah. -->
     <div class="grid items-start gap-page xl:grid-cols-[1fr_340px]">
-      <section :class="card" class="bg-background max-md:p-sm">
+      <section class="rounded-card border border-border bg-background p-page pt-5 max-md:p-sm">
         <p class="mb-lg text-center text-label text-text-secondary">
           <span class="max-lg:hidden"
             >Pratinjau nota, sama seperti gambar yang dikirim ke WhatsApp</span

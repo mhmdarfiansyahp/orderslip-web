@@ -4,6 +4,7 @@ import { RouterLink } from 'vue-router'
 import { Calendar } from 'lucide-vue-next'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import SlipRow from '@/components/slip/SlipRow.vue'
+import SlipSkeletonRow from '@/components/slip/SlipSkeletonRow.vue'
 import SlipTableHead from '@/components/slip/SlipTableHead.vue'
 import AppSelect from '@/components/ui/AppSelect.vue'
 import DataTable from '@/components/ui/DataTable.vue'
@@ -84,12 +85,10 @@ const change = computed(() => {
 
   <div class="mt-page grid gap-lg xl:grid-cols-[7fr_4fr]">
     <section class="min-w-0 rounded-card border border-border bg-surface p-page">
-      <MonthlyChart v-if="data && !loading" :months="data.last6Months" />
-      <div v-else class="h-72 animate-pulse rounded-control bg-muted" />
+      <MonthlyChart :months="data?.last6Months ?? []" :loading="loading || !data" />
     </section>
     <section class="rounded-card border border-border bg-surface p-page">
-      <TopItems v-if="data && !loading" :items="data.topItems" />
-      <div v-else class="h-72 animate-pulse rounded-control bg-muted" />
+      <TopItems :items="data?.topItems ?? []" :loading="loading || !data" />
     </section>
   </div>
 
@@ -118,6 +117,7 @@ const change = computed(() => {
       </RouterLink>
     </template>
     <template #head><SlipTableHead /></template>
+    <template #skeleton><SlipSkeletonRow /></template>
     <SlipRow
       v-for="slip in data?.unpaidSlips"
       :key="slip.id"

@@ -15,7 +15,7 @@ const id = useId()
 </script>
 
 <template>
-  <div class="flex flex-col gap-xs">
+  <div class="flex flex-col" :class="picker ? 'gap-sm' : 'gap-xs'">
     <label
       :for="id"
       class="text-label text-text-secondary"

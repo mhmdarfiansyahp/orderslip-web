@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Box, Search } from 'lucide-vue-next'
 import { computed, ref } from 'vue'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import AppButton from '@/components/ui/AppButton.vue'
@@ -142,25 +143,35 @@ async function remove(item: Item) {
     <template #empty>
       <EmptyState
         v-if="!items.length"
+        :icon="Box"
         title="Belum ada barang"
-        description="Tambahkan barang supaya bisa dipilih saat membuat nota di aplikasi HP."
+        description="Tambahkan barang yang sering dipesan, misalnya Daging (kg) atau Ayam (ekor). Barang akan muncul di aplikasi HP saat membuat nota."
       >
-        <AppButton @click="editing = {}">Tambah barang</AppButton>
+        <AppButton @click="editing = {}">Tambah barang pertama</AppButton>
         <AppButton variant="outline" :loading="seeding" @click="seed">
           Isi dari template Warung makan
         </AppButton>
       </EmptyState>
-      <EmptyState v-else title="Tidak ada barang yang cocok" description="Coba kata atau tab lain.">
+      <EmptyState
+        v-else
+        :icon="Search"
+        title="Barang tidak ditemukan"
+        description="Coba kata atau tab lain."
+      >
         <AppButton variant="outline" @click="((search = ''), (tab = 'all'))"
           >Hapus pencarian</AppButton
         >
       </EmptyState>
     </template>
-    <template #footer
-      >{{ items.length }} barang · urutan sama dengan tampilan di aplikasi HP<span class="lg:hidden"
-        >. Atur urutan lewat “Ubah”.</span
-      ></template
-    >
+    <template #footer>
+      <template v-if="loading && !items.length">Memuat barang…</template>
+      <template v-else
+        >{{ items.length }} barang · urutan sama dengan tampilan di aplikasi HP<span
+          class="lg:hidden"
+          >. Atur urutan lewat “Ubah”.</span
+        ></template
+      >
+    </template>
   </DataTable>
 
   <ItemFormDrawer

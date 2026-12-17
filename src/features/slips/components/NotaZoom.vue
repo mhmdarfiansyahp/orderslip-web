@@ -28,7 +28,7 @@ async function open() {
 <!-- Di bawah lg pratinjau bisa diketuk untuk membuka gambar ukuran penuh. -->
 <template>
   <div class="relative print:static">
-    <NotaView :slip="slip" />
+    <NotaView :slip="slip" class="shadow-lg print:shadow-none" />
     <button
       type="button"
       class="absolute inset-0 cursor-zoom-in rounded-control lg:hidden print:hidden"

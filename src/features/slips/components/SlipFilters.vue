@@ -6,15 +6,18 @@ import AppTabs from '@/components/ui/AppTabs.vue'
 import SearchBox from '@/components/ui/SearchBox.vue'
 import { monthName, recentMonths } from '@/core/utils/format'
 
-const props = defineProps<{ counts?: { all: number; unpaid: number; paid: number } }>()
+const props = defineProps<{
+  counts?: { all: number; unpaid: number; paid: number }
+  loading?: boolean
+}>()
 const status = defineModel<string>('status', { required: true })
 const month = defineModel<string>('month', { required: true })
 const search = defineModel<string>('search', { required: true })
 
 const tabs = computed(() => [
-  { value: 'semua', label: 'Semua', count: props.counts?.all },
-  { value: 'belum', label: 'Belum dibayar', count: props.counts?.unpaid },
-  { value: 'lunas', label: 'Lunas', count: props.counts?.paid },
+  { value: 'semua', label: 'Semua', count: props.loading ? '–' : props.counts?.all },
+  { value: 'belum', label: 'Belum dibayar', count: props.loading ? '–' : props.counts?.unpaid },
+  { value: 'lunas', label: 'Lunas', count: props.loading ? '–' : props.counts?.paid },
 ])
 const months = [
   { value: '', label: 'Semua tanggal' },
@@ -38,7 +41,7 @@ defineExpose({ focusSearch: () => searchBox.value?.focus() })
       :icon="Calendar"
       picker
       :options="months"
-      class="max-lg:w-full lg:w-56"
+      class="max-lg:w-full lg:w-62"
     />
     <SearchBox
       ref="searchBox"
