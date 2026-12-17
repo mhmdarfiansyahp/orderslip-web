@@ -27,7 +27,7 @@ const button =
 <template>
   <div class="flex flex-wrap items-center justify-between gap-md">
     <p aria-live="polite" class="text-body-small">
-      Menampilkan {{ from }}–{{ to }} dari {{ total }} {{ noun }}
+      {{ loading ? `Memuat ${noun}…` : `Menampilkan ${from}–${to} dari ${total} ${noun}` }}
     </p>
     <nav
       aria-label="Halaman"

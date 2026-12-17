@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Users, Search } from 'lucide-vue-next'
 import { computed, ref, watch } from 'vue'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import AppButton from '@/components/ui/AppButton.vue'
@@ -136,20 +137,29 @@ async function remove(contact: Contact) {
     <template #empty>
       <EmptyState
         v-if="!contacts.length"
+        :icon="Users"
         title="Belum ada kontak"
-        description="Tambahkan penerima nota supaya tinggal dipilih saat membuat nota."
+        description="Tambahkan pemasok atau pelanggan beserta nomor WhatsApp-nya, supaya bisa dipilih di “Kepada Yth.” saat membuat nota di aplikasi HP."
       >
-        <AppButton @click="editing = {}">Tambah kontak</AppButton>
+        <AppButton @click="editing = {}">Tambah kontak pertama</AppButton>
       </EmptyState>
-      <EmptyState v-else title="Tidak ada kontak yang cocok" description="Coba kata atau tab lain.">
+      <EmptyState
+        v-else
+        :icon="Search"
+        title="Kontak tidak ditemukan"
+        description="Coba kata atau tab lain."
+      >
         <AppButton variant="outline" @click="((search = ''), (tab = 'all'))"
           >Hapus pencarian</AppButton
         >
       </EmptyState>
     </template>
     <template #footer>
-      {{ contacts.length }} kontak · kontak default otomatis terpilih di “Kepada Yth.” saat membuat
-      nota baru di aplikasi HP
+      <template v-if="loading && !contacts.length">Memuat kontak…</template>
+      <template v-else
+        >{{ contacts.length }} kontak · kontak default otomatis terpilih di “Kepada Yth.” saat
+        membuat nota baru di aplikasi HP</template
+      >
     </template>
   </DataTable>
 

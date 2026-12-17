@@ -1,5 +1,5 @@
 <script setup lang="ts">
-defineProps<{ label: string; tabs: { value: string; label: string; count?: number }[] }>()
+defineProps<{ label: string; tabs: { value: string; label: string; count?: number | string }[] }>()
 const model = defineModel<string>({ required: true })
 </script>
 

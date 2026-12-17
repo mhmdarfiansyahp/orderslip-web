@@ -91,7 +91,7 @@ orderslip-web/
     │   │                           // AppDrawer (form), AppLogo, StatusBadge, PaymentBadge, StatCard,
     │   │                           // DataTable, Pagination, SearchBox, EmptyState
     │   ├── layout/                 // AppShell, SideNav, TopBar, PageHeader
-    │   └── slip/                   // SlipRow, SlipTableHead (dipakai dashboard dan slips)
+    │   └── slip/                   // SlipRow, SlipTableHead, SlipSkeletonRow (dipakai dashboard dan slips)
     │
     ├── composables/                // logika reaktif yang bisa dipakai ulang
     │   ├── useAlert.ts             // dialog SweetAlert2: sukses, konfirmasi hapus, gagal, sesi habis
