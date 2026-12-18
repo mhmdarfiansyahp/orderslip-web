@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Box } from 'lucide-vue-next'
 import { computed, reactive, ref } from 'vue'
 import AppDrawer from '@/components/ui/AppDrawer.vue'
 import AppInput from '@/components/ui/AppInput.vue'
@@ -43,6 +44,13 @@ const nameError = computed(() => {
     return 'Nama barang sudah ada'
   return ''
 })
+
+// Ringkasan di atas form memakai pesan pendek; di bawah isian ditambah saran.
+const nameHelp = computed(() =>
+  nameError.value === 'Nama barang sudah ada'
+    ? `${nameError.value}. Pakai nama lain, misalnya “${form.name.trim()} super”.`
+    : nameError.value,
+)
 
 const errors = ref<{ field?: string; message: string }[]>([])
 const saving = ref(false)
@@ -126,14 +134,15 @@ async function moveTo(item: Item, body: Parameters<typeof updateItem>[1], target
       label="Nama barang (wajib)"
       maxlength="40"
       autofocus
-      :error="nameTouched ? nameError : ''"
+      :icon="Box"
+      :error="nameTouched ? nameHelp : ''"
       @blur="nameTouched = true"
     />
     <AppSelect v-model="form.unitId" label="Satuan (wajib)" :options="options" />
     <button
       v-if="!newUnit.open"
       type="button"
-      class="min-h-11 cursor-pointer self-start font-semibold text-primary"
+      class="-mt-sm min-h-9 cursor-pointer self-start font-semibold text-primary max-lg:min-h-11"
       @click="newUnit.open = true"
     >
       + Tambah satuan baru
@@ -153,6 +162,7 @@ async function moveTo(item: Item, body: Parameters<typeof updateItem>[1], target
     <AppInput
       v-model="form.sortOrder"
       label="Urutan tampil"
+      short
       inputmode="numeric"
       hint="Angka kecil tampil lebih dulu di aplikasi HP."
     />

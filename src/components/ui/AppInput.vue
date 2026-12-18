@@ -12,6 +12,8 @@ const props = defineProps<{
   counter?: string
   icon?: Component
   multiline?: boolean
+  /** Kotak isian sempit, untuk angka pendek seperti urutan. */
+  short?: boolean
   id?: string
 }>()
 const model = defineModel<string>({ required: true })
@@ -30,11 +32,12 @@ const described = computed(() => (props.error || props.hint ? `${inputId.value}-
     <label :for="inputId" class="text-label text-text-secondary">{{ label }}</label>
     <div
       class="flex items-center gap-sm rounded-control border bg-surface px-md focus-within:ring-4"
-      :class="
+      :class="[
+        short && 'w-26',
         error
           ? 'border-danger inset-ring inset-ring-danger focus-within:ring-danger/20'
-          : 'border-border focus-within:border-primary focus-within:inset-ring focus-within:inset-ring-primary focus-within:ring-primary/20'
-      "
+          : 'border-border focus-within:border-primary focus-within:inset-ring focus-within:inset-ring-primary focus-within:ring-primary/20',
+      ]"
     >
       <component
         :is="icon"

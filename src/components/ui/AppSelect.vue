@@ -32,13 +32,12 @@ const id = useId()
       <select
         :id="id"
         v-model="model"
-        class="h-control w-full cursor-pointer rounded-control border border-border bg-surface px-md max-lg:h-11"
-        :class="{ 'pl-10': icon, 'app-picker appearance-none pr-10 font-semibold': picker }"
+        class="h-control w-full cursor-pointer appearance-none rounded-control border border-border bg-surface pr-10 pl-md max-lg:h-11"
+        :class="{ 'pl-10': icon, 'app-picker font-semibold': picker }"
       >
         <option v-for="o in options" :key="o.value" :value="o.value">{{ o.label }}</option>
       </select>
       <ChevronDown
-        v-if="picker"
         class="pointer-events-none absolute top-1/2 right-md size-4 -translate-y-1/2"
         aria-hidden="true"
       />

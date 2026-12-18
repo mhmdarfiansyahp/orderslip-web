@@ -7,7 +7,7 @@ const id = useId()
 </script>
 
 <template>
-  <div class="flex items-center justify-between gap-lg">
+  <div class="flex items-center justify-between gap-12">
     <div>
       <p :id="id" class="font-semibold">{{ label }}</p>
       <p v-if="description" class="text-caption text-text-secondary">{{ description }}</p>

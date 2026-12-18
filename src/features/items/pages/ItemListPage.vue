@@ -15,6 +15,7 @@ import { listUnits } from '@/services/unit.service'
 import type { Item } from '@/types/item'
 import ItemFormDrawer from '../components/ItemFormDrawer.vue'
 import ItemRow from '../components/ItemRow.vue'
+import ItemSkeletonRow from '../components/ItemSkeletonRow.vue'
 import { seedWarungMakan } from '../seed-template'
 
 const { data, error, loading, showSkeleton, reload } = useAsync(async () => {
@@ -34,10 +35,11 @@ const filtered = computed(() =>
 )
 const tabs = computed(() => {
   const active = items.value.filter((i) => i.isActive).length
+  const count = (n: number) => (data.value ? n : '–')
   return [
-    { value: 'all', label: 'Semua', count: items.value.length },
-    { value: 'active', label: 'Aktif', count: active },
-    { value: 'inactive', label: 'Nonaktif', count: items.value.length - active },
+    { value: 'all', label: 'Semua', count: count(items.value.length) },
+    { value: 'active', label: 'Aktif', count: count(active) },
+    { value: 'inactive', label: 'Nonaktif', count: count(items.value.length - active) },
   ]
 })
 // Urutan hanya bisa diubah saat daftar lengkap tampil.
@@ -102,7 +104,7 @@ async function remove(item: Item) {
     subtitle="Daftar barang dan harga terakhir yang muncul di aplikasi HP saat membuat nota."
     subtitle-short="Daftar barang yang bisa dipilih saat membuat nota."
   >
-    <AppButton :disabled="!data" @click="editing = {}"
+    <AppButton :disabled="!data && !loading" @click="editing = {}"
       ><span>Tambah<span class="max-lg:sr-only"> barang</span></span></AppButton
     >
   </PageHeader>
@@ -113,20 +115,22 @@ async function remove(item: Item) {
     :skeleton="showSkeleton && !data"
     :error="error"
     :empty="!filtered.length"
+    :rows="6"
     @retry="reload"
   >
+    <template #skeleton><ItemSkeletonRow /></template>
     <template #filters>
       <AppTabs v-model="tab" label="Status barang" :tabs="tabs" />
       <SearchBox v-model="search" label="Cari barang" placeholder="Cari nama barang" />
     </template>
     <template #head>
       <tr class="h-11 text-left">
-        <th scope="col" class="px-page font-normal">Urutan</th>
+        <th scope="col" class="px-page font-normal xl:w-38.5">Urutan</th>
         <th scope="col" class="px-md font-normal">Nama barang</th>
-        <th scope="col" class="px-md font-normal">Satuan</th>
-        <th scope="col" class="px-md text-right font-normal">Harga terakhir</th>
-        <th scope="col" class="px-md font-normal">Status</th>
-        <th scope="col" class="px-page text-right font-normal">Aksi</th>
+        <th scope="col" class="px-md font-normal xl:w-37.5">Satuan</th>
+        <th scope="col" class="px-md text-right font-normal xl:w-41.5">Harga terakhir</th>
+        <th scope="col" class="px-md font-normal xl:w-35">Status</th>
+        <th scope="col" class="px-page text-right font-normal xl:w-56">Aksi</th>
       </tr>
     </template>
     <ItemRow
@@ -163,13 +167,9 @@ async function remove(item: Item) {
         >
       </EmptyState>
     </template>
-    <template #footer>
-      <template v-if="loading && !items.length">Memuat barang…</template>
-      <template v-else
-        >{{ items.length }} barang · urutan sama dengan tampilan di aplikasi HP<span
-          class="lg:hidden"
-          >. Atur urutan lewat “Ubah”.</span
-        ></template
+    <template v-if="data" #footer>
+      {{ items.length }} barang · urutan sama dengan tampilan di aplikasi HP<span class="lg:hidden"
+        >. Atur urutan lewat “Ubah”.</span
       >
     </template>
   </DataTable>
