@@ -15,6 +15,7 @@ import { listAllSlips } from '@/services/slip.service'
 import type { Contact } from '@/types/contact'
 import ContactFormDrawer from '../components/ContactFormDrawer.vue'
 import ContactRow from '../components/ContactRow.vue'
+import ContactSkeletonRow from '../components/ContactSkeletonRow.vue'
 
 const { data, error, loading, showSkeleton, reload } = useAsync(listContacts)
 const contacts = computed(() => data.value ?? [])
@@ -48,10 +49,11 @@ const filtered = computed(() => {
 })
 const tabs = computed(() => {
   const suppliers = contacts.value.filter((c) => c.type === 'Supplier').length
+  const count = (n: number) => (data.value ? n : '–')
   return [
-    { value: 'all', label: 'Semua', count: contacts.value.length },
-    { value: 'Supplier', label: 'Pemasok', count: suppliers },
-    { value: 'Customer', label: 'Pelanggan', count: contacts.value.length - suppliers },
+    { value: 'all', label: 'Semua', count: count(contacts.value.length) },
+    { value: 'Supplier', label: 'Pemasok', count: count(suppliers) },
+    { value: 'Customer', label: 'Pelanggan', count: count(contacts.value.length - suppliers) },
   ]
 })
 
@@ -99,7 +101,7 @@ async function remove(contact: Contact) {
     subtitle="Penerima nota (Kepada Yth.)."
     subtitle-more="Nomor WhatsApp dipakai saat membagikan nota dari aplikasi HP."
   >
-    <AppButton @click="editing = {}">
+    <AppButton :disabled="!data && !loading" @click="editing = {}">
       <span>Tambah<span class="max-lg:sr-only"> kontak</span></span>
     </AppButton>
   </PageHeader>
@@ -110,8 +112,10 @@ async function remove(contact: Contact) {
     :skeleton="showSkeleton && !data"
     :error="error"
     :empty="!filtered.length"
+    :rows="4"
     @retry="reload"
   >
+    <template #skeleton><ContactSkeletonRow /></template>
     <template #filters>
       <AppTabs v-model="tab" label="Tipe kontak" :tabs="tabs" />
       <SearchBox v-model="search" label="Cari kontak" placeholder="Cari nama atau nomor" />
@@ -154,12 +158,9 @@ async function remove(contact: Contact) {
         >
       </EmptyState>
     </template>
-    <template #footer>
-      <template v-if="loading && !contacts.length">Memuat kontak…</template>
-      <template v-else
-        >{{ contacts.length }} kontak · kontak default otomatis terpilih di “Kepada Yth.” saat
-        membuat nota baru di aplikasi HP</template
-      >
+    <template v-if="data" #footer>
+      {{ contacts.length }} kontak · kontak default otomatis terpilih di “Kepada Yth.” saat membuat
+      nota baru di aplikasi HP
     </template>
   </DataTable>
 

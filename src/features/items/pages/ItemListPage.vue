@@ -7,6 +7,7 @@ import AppTabs from '@/components/ui/AppTabs.vue'
 import DataTable from '@/components/ui/DataTable.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import SearchBox from '@/components/ui/SearchBox.vue'
+import TableSkeletonRow from '@/components/ui/TableSkeletonRow.vue'
 import { alertError, alertSuccess, confirmDanger } from '@/composables/useAlert'
 import { useAsync } from '@/composables/useAsync'
 import { errorMessage } from '@/core/api/api-error'
@@ -15,7 +16,6 @@ import { listUnits } from '@/services/unit.service'
 import type { Item } from '@/types/item'
 import ItemFormDrawer from '../components/ItemFormDrawer.vue'
 import ItemRow from '../components/ItemRow.vue'
-import ItemSkeletonRow from '../components/ItemSkeletonRow.vue'
 import { seedWarungMakan } from '../seed-template'
 
 const { data, error, loading, showSkeleton, reload } = useAsync(async () => {
@@ -118,7 +118,7 @@ async function remove(item: Item) {
     :rows="6"
     @retry="reload"
   >
-    <template #skeleton><ItemSkeletonRow /></template>
+    <template #skeleton><TableSkeletonRow /></template>
     <template #filters>
       <AppTabs v-model="tab" label="Status barang" :tabs="tabs" />
       <SearchBox v-model="search" label="Cari barang" placeholder="Cari nama barang" />

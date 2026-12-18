@@ -3,7 +3,8 @@ import { isAxiosError } from 'axios'
 /** Ubah tiga bentuk error backend ({error}, ProblemDetails, ValidationProblemDetails) jadi satu kalimat. */
 export function errorMessage(e: unknown): string {
   if (!isAxiosError(e)) return 'Terjadi kesalahan. Coba lagi.'
-  if (!e.response) return 'Tidak bisa menghubungi server. Periksa koneksi lalu coba lagi.'
+  if (!e.response)
+    return 'Periksa koneksi internet Anda, lalu coba lagi. Data yang sudah tersimpan tidak hilang.'
   const data = e.response.data as
     { error?: string; detail?: string; errors?: Record<string, string[]> } | undefined
   const validation = data?.errors && Object.values(data.errors).flat()[0]

@@ -32,8 +32,8 @@ const id = useId()
       <select
         :id="id"
         v-model="model"
-        class="h-control w-full cursor-pointer appearance-none rounded-control border border-border bg-surface pr-10 pl-md max-lg:h-11"
-        :class="{ 'pl-10': icon, 'app-picker font-semibold': picker }"
+        class="h-control w-full cursor-pointer appearance-none rounded-control border border-border bg-surface pr-10 max-lg:h-11"
+        :class="[icon ? 'pl-10' : 'pl-md', { 'app-picker font-semibold': picker }]"
       >
         <option v-for="o in options" :key="o.value" :value="o.value">{{ o.label }}</option>
       </select>

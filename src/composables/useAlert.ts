@@ -44,12 +44,12 @@ export async function confirmDanger(title: string, text: string, confirmText: st
   return result.isConfirmed
 }
 
-export async function alertError(text: string, retry?: () => void) {
+export async function alertError(text: string, retry?: () => void, title = 'Gagal') {
   const result = await Swal.fire({
     ...base,
     target: target(),
     icon: 'error',
-    title: 'Gagal',
+    title,
     text,
     showCancelButton: !!retry,
     confirmButtonText: retry ? 'Coba lagi' : 'Tutup',
@@ -64,7 +64,7 @@ export const alertSessionExpired = () =>
     target: target(),
     icon: 'info',
     title: 'Sesi berakhir',
-    text: 'Silakan masuk lagi. Perubahan yang belum disimpan akan hilang.',
+    text: 'Demi keamanan, silakan masuk lagi. Perubahan yang belum disimpan tidak ikut tersimpan.',
     confirmButtonText: 'Masuk lagi',
     allowOutsideClick: false,
     allowEscapeKey: false,

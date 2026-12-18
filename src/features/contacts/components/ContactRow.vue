@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Pencil, Star, Trash2 } from 'lucide-vue-next'
 import StatusBadge from '@/components/ui/StatusBadge.vue'
 import { initials, rupiah } from '@/core/utils/format'
 import { formatWhatsApp } from '@/core/utils/slip-rules'
@@ -6,7 +7,7 @@ import type { Contact } from '@/types/contact'
 
 defineProps<{ contact: Contact; debt?: { total: number; unpaid: number; all: number } }>()
 defineEmits<{ makeDefault: []; edit: []; remove: [] }>()
-const action = 'inline-flex min-h-11 cursor-pointer items-center px-xs font-semibold'
+const action = 'inline-flex min-h-11 cursor-pointer items-center gap-sm px-xs font-semibold'
 </script>
 
 <template>
@@ -57,7 +58,7 @@ const action = 'inline-flex min-h-11 cursor-pointer items-center px-xs font-semi
       <template v-else>—</template>
     </td>
     <td class="px-page max-lg:p-0">
-      <div class="flex flex-wrap justify-end gap-x-xl max-lg:justify-start">
+      <div class="flex flex-wrap justify-end gap-x-lg max-lg:justify-start max-lg:gap-x-xl">
         <button
           v-if="!contact.isDefault"
           type="button"
@@ -65,7 +66,7 @@ const action = 'inline-flex min-h-11 cursor-pointer items-center px-xs font-semi
           class="text-primary"
           @click="$emit('makeDefault')"
         >
-          Jadikan default
+          <Star class="size-4.5" aria-hidden="true" />Jadikan default
         </button>
         <button
           type="button"
@@ -74,7 +75,7 @@ const action = 'inline-flex min-h-11 cursor-pointer items-center px-xs font-semi
           :aria-label="`Ubah ${contact.name}`"
           @click="$emit('edit')"
         >
-          Ubah
+          <Pencil class="size-4.5" aria-hidden="true" />Ubah
         </button>
         <button
           type="button"
@@ -83,7 +84,7 @@ const action = 'inline-flex min-h-11 cursor-pointer items-center px-xs font-semi
           :aria-label="`Hapus ${contact.name}`"
           @click="$emit('remove')"
         >
-          Hapus
+          <Trash2 class="size-4.5" aria-hidden="true" />Hapus
         </button>
       </div>
     </td>
