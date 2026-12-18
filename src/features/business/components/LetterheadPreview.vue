@@ -14,7 +14,7 @@ const today = new Date().toISOString()
 <template>
   <h2 class="text-section-title font-semibold">Pratinjau kop nota</h2>
   <p class="mb-lg text-label text-text-secondary">Berubah langsung saat Anda mengetik.</p>
-  <div class="border border-border-strong bg-white p-lg text-caption text-black">
+  <div class="border border-primary-border bg-white p-lg text-caption text-black">
     <div class="flex justify-between gap-md border-b border-black pb-md">
       <div class="flex min-w-0 gap-sm">
         <img

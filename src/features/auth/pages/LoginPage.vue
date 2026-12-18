@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { Lock, Mail } from 'lucide-vue-next'
+import { CircleAlert, Lock, Mail } from 'lucide-vue-next'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppInput from '@/components/ui/AppInput.vue'
 import AppLogo from '@/components/ui/AppLogo.vue'
@@ -31,7 +31,10 @@ async function submit() {
     const next = String(route.query.next ?? '')
     router.replace(/^\/(?![/\\])/.test(next) ? next : auth.homePath)
   } catch (e) {
-    if (errorStatus(e) === 403) disabledAccount.value = true
+    const status = errorStatus(e)
+    if (status === 403) disabledAccount.value = true
+    else if (status === 401)
+      error.value = 'Email atau password salah. Periksa lagi, lalu coba masuk.'
     else error.value = errorMessage(e)
   } finally {
     loading.value = false
@@ -43,22 +46,24 @@ async function submit() {
   <div class="w-full max-w-110">
     <AppLogo />
     <h1 class="mt-main text-page-title font-bold">Masuk</h1>
-    <p class="text-body text-text-secondary">Untuk pemilik usaha dan admin OrderSlip.</p>
-
-    <div
-      v-if="disabledAccount"
-      role="alert"
-      class="mt-lg rounded-card border border-danger-border bg-danger-soft p-lg text-danger"
-    >
-      <p class="font-semibold">Akun Anda dinonaktifkan</p>
-      <p>Hubungi admin OrderSlip untuk mengaktifkannya lagi.</p>
-    </div>
+    <p class="mt-xs text-body text-text-secondary">Untuk pemilik usaha dan admin OrderSlip.</p>
 
     <form
       class="mt-main flex flex-col gap-lg rounded-card border border-border bg-surface p-page md:p-main"
       novalidate
       @submit.prevent="submit"
     >
+      <div
+        v-if="disabledAccount"
+        role="alert"
+        class="flex gap-md rounded-control border border-danger-border bg-danger-soft p-md text-danger-text"
+      >
+        <CircleAlert class="size-5 shrink-0 fill-danger stroke-white" aria-hidden="true" />
+        <div>
+          <p class="font-semibold">Akun Anda dinonaktifkan</p>
+          <p class="text-label">Hubungi admin OrderSlip untuk mengaktifkan kembali akun ini.</p>
+        </div>
+      </div>
       <AppInput
         v-model="email"
         label="Email"
@@ -80,7 +85,8 @@ async function submit() {
       <AppButton type="submit" :loading="loading">Masuk</AppButton>
     </form>
     <p class="mt-main text-center text-body text-text-secondary">
-      Belum punya akun? Daftar lewat aplikasi OrderSlip di HP.
+      Belum punya akun? Daftar lewat aplikasi OrderSlip di HP.<br />
+      Lupa password? Hubungi admin OrderSlip.
     </p>
   </div>
 </template>

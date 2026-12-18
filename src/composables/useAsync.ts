@@ -28,7 +28,7 @@ export function useAsync<T>(load: (signal: AbortSignal) => Promise<T>) {
       if (mine !== controller) return
       error.value = errorMessage(e)
       // 401 sudah ditangani interceptor.
-      if (errorStatus(e) !== 401) alertError(error.value, reload)
+      if (errorStatus(e) !== 401) alertError(error.value, reload, 'Gagal memuat data')
     } finally {
       if (mine === controller) {
         loading.value = false

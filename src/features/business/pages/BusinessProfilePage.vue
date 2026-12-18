@@ -9,11 +9,13 @@ import { alertError, alertSuccess } from '@/composables/useAlert'
 import { useAsync } from '@/composables/useAsync'
 import { useUnsavedGuard } from '@/composables/useUnsavedGuard'
 import { errorMessage } from '@/core/api/api-error'
+import { clock, longDate } from '@/core/utils/format'
 import { getBusiness, updateBusiness } from '@/services/business.service'
 import { useAuthStore } from '@/stores/auth.store'
 import type { Business } from '@/types/business'
 import LetterheadPreview from '../components/LetterheadPreview.vue'
 import LogoField from '../components/LogoField.vue'
+import ProfileSkeleton from '../components/ProfileSkeleton.vue'
 
 const auth = useAuthStore()
 const { data, error, loading, reload } = useAsync(getBusiness)
@@ -67,6 +69,8 @@ const nextNumber = computed(
 )
 
 const saving = ref(false)
+// Waktu dari jam browser: API tidak mengirim waktu ubah profil.
+const savedAt = ref('')
 async function save() {
   submitted.value = true
   if (Object.values(errors.value).some(Boolean)) return
@@ -82,7 +86,12 @@ async function save() {
     })
     reset(updated)
     auth.setBusinessName(updated.name)
-    alertSuccess('Profil usaha disimpan')
+    savedAt.value = new Date().toISOString()
+    alertSuccess(
+      'Profil usaha disimpan',
+      undefined,
+      `Nota baru dari aplikasi HP akan memakai kop ini dan nomor ${nextNumber.value}.`,
+    )
   } catch (e) {
     alertError(errorMessage(e))
   } finally {
@@ -102,12 +111,7 @@ const shown = (key: keyof typeof form) => (submitted.value ? errors.value[key] :
   <EmptyState v-if="error && !loading" title="Gagal memuat profil usaha" :description="error">
     <AppButton @click="reload">Coba lagi</AppButton>
   </EmptyState>
-  <div
-    v-else-if="!saved"
-    class="h-120 animate-pulse rounded-card bg-muted"
-    aria-busy="true"
-    aria-label="Memuat profil usaha"
-  />
+  <ProfileSkeleton v-else-if="!saved" />
   <div v-else class="grid items-start gap-page xl:grid-cols-[1fr_440px]">
     <form
       class="overflow-hidden rounded-card border border-border bg-surface"
@@ -149,7 +153,7 @@ const shown = (key: keyof typeof form) => (submitted.value ? errors.value[key] :
             v-model="form.slipPrefix"
             label="Prefix (wajib)"
             maxlength="5"
-            class="lg:w-28"
+            class="lg:w-40"
             :error="shown('slipPrefix')"
           />
           <p
@@ -179,10 +183,21 @@ const shown = (key: keyof typeof form) => (submitted.value ? errors.value[key] :
         />
       </fieldset>
       <div
-        class="flex flex-wrap items-center justify-between gap-md bg-background p-page max-lg:flex-col max-lg:items-stretch"
+        class="flex flex-wrap items-center justify-between gap-md bg-surface p-page max-lg:flex-col max-lg:items-stretch"
       >
-        <p class="text-text-secondary max-lg:order-last" aria-live="polite">
-          {{ changes ? `${changes} perubahan belum disimpan.` : 'Tidak ada perubahan.' }}
+        <p
+          class="flex items-center gap-sm max-lg:order-last"
+          :class="changes ? 'font-semibold text-warning-text' : 'text-text-secondary'"
+          aria-live="polite"
+        >
+          <span v-if="changes" class="size-2 shrink-0 rounded-pill bg-warning" aria-hidden="true" />
+          {{
+            changes
+              ? `${changes} perubahan belum disimpan`
+              : savedAt
+                ? `Tersimpan ${longDate(savedAt)}, ${clock(savedAt)}`
+                : 'Tidak ada perubahan.'
+          }}
         </p>
         <div class="flex flex-wrap gap-md max-lg:grid max-lg:grid-cols-2 max-lg:gap-sm">
           <AppButton
