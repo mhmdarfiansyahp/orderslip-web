@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronDown, ChevronUp } from 'lucide-vue-next'
+import { ChevronDown, ChevronUp, Pencil, Trash2 } from 'lucide-vue-next'
 import StatusBadge from '@/components/ui/StatusBadge.vue'
 import { rupiah } from '@/core/utils/format'
 import type { Item } from '@/types/item'
@@ -8,7 +8,7 @@ defineProps<{ item: Item; position: number; canUp: boolean; canDown: boolean }>(
 defineEmits<{ move: [step: -1 | 1]; edit: []; remove: [] }>()
 const arrow =
   'grid size-11 lg:size-9 cursor-pointer place-items-center rounded-control border border-border disabled:cursor-not-allowed disabled:opacity-40'
-const action = 'inline-flex min-h-11 cursor-pointer items-center px-xs font-semibold'
+const action = 'inline-flex min-h-11 cursor-pointer items-center gap-sm px-xs font-semibold'
 </script>
 
 <template>
@@ -59,7 +59,7 @@ const action = 'inline-flex min-h-11 cursor-pointer items-center px-xs font-semi
       />
     </td>
     <td class="px-page text-right whitespace-nowrap max-lg:col-span-2 max-lg:p-0">
-      <div class="flex justify-end gap-xl max-lg:justify-start">
+      <div class="flex justify-end gap-sm max-lg:justify-start max-lg:gap-xl">
         <button
           type="button"
           :class="action"
@@ -67,7 +67,7 @@ const action = 'inline-flex min-h-11 cursor-pointer items-center px-xs font-semi
           :aria-label="`Ubah ${item.name}`"
           @click="$emit('edit')"
         >
-          Ubah
+          <Pencil class="size-4.5" aria-hidden="true" />Ubah
         </button>
         <button
           type="button"
@@ -76,7 +76,7 @@ const action = 'inline-flex min-h-11 cursor-pointer items-center px-xs font-semi
           :aria-label="`Hapus ${item.name}`"
           @click="$emit('remove')"
         >
-          Hapus
+          <Trash2 class="size-4.5" aria-hidden="true" />Hapus
         </button>
       </div>
     </td>

@@ -36,7 +36,7 @@ const focusField = (id: string) => document.getElementById(id)?.focus()
     @close="emit('close')"
   >
     <form class="flex h-full flex-col" novalidate @submit.prevent="emit('save')">
-      <header class="flex items-center justify-between border-b border-border p-page">
+      <header class="flex items-center justify-between border-b border-border px-page py-4.5">
         <h2 class="text-section-title font-semibold">{{ title }}</h2>
         <button
           type="button"
@@ -52,7 +52,7 @@ const focusField = (id: string) => document.getElementById(id)?.focus()
           ref="summary"
           tabindex="-1"
           role="alert"
-          class="rounded-card border border-danger-border bg-danger-soft p-lg text-danger"
+          class="rounded-card border border-danger-border bg-danger-soft p-lg text-danger outline-none focus-visible:ring-0 focus-visible:ring-offset-0"
         >
           <p class="font-semibold">Periksa {{ errors.length }} isian sebelum menyimpan</p>
           <ul>
