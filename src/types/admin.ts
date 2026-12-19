@@ -1,4 +1,4 @@
-// Bentuk yang diharapkan dari /api/admin/* (belum ada di backend, BE-10). Sesuaikan saat dibuat.
+// Bentuk respons /api/admin/*, sama dengan `AdminDtos.cs` di backend.
 import type { Role } from './enums'
 import type { PagedResult } from './paged'
 
