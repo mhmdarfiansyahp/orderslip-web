@@ -1,4 +1,4 @@
-// Endpoint /api/admin/* belum ada di backend (BE-10). Halaman admin menampilkan error sampai dibuat.
+// Endpoint /api/admin/* (BE-10) ada di backend `AdminController`. Hanya akun SuperAdmin yang boleh memanggilnya.
 import { http } from '@/core/api/http'
 import type {
   AdminBusiness,
