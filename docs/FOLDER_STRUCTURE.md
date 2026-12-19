@@ -181,6 +181,6 @@ Role dibaca dari klaim `role` di JWT. Klaimnya sama dengan backend: `sub`, `emai
 
 ## Catatan
 
-- Endpoint SuperAdmin (`/api/admin/*`) dan seed akun SuperAdmin sudah ada di branch `feat/admin-api` backend (BE-10). Reset password dan Ganti password belum ada.
+- Endpoint SuperAdmin (`/api/admin/*`) dan seed akun SuperAdmin sudah ada di backend (BE-10), begitu juga Reset password dan Ganti password.
 - Web tidak membuat nota baru. Pembuatan nota tetap di aplikasi mobile. Web untuk melihat, mengelola, dan mencetak (`NotaView` + `window.print()`).
 - Token di `localStorage` paling sederhana untuk portofolio. Kalau nanti dipakai banyak usaha, pertimbangkan cookie `HttpOnly` dari backend.

@@ -9,6 +9,7 @@ import Pagination from '@/components/ui/Pagination.vue'
 import SearchBox from '@/components/ui/SearchBox.vue'
 import { alertSuccess } from '@/composables/useAlert'
 import { useAdminList } from '@/composables/useAdminList'
+import { useResetPassword } from '@/composables/useResetPassword'
 import { useUserActive } from '@/composables/useUserActive'
 import { listUsers } from '@/services/admin.service'
 import { useAuthStore } from '@/stores/auth.store'
@@ -20,6 +21,7 @@ const { data, error, loading, showSkeleton, reload, tab, search, page, tabs } =
   useAdminList(listUsers)
 const statusTabs = tabs('Nonaktif')
 const toggle = useUserActive(reload)
+const resetPassword = useResetPassword()
 
 const adding = ref(false)
 function saved(name: string) {
@@ -70,6 +72,7 @@ function saved(name: string) {
       :user="u"
       :is-self="u.id === auth.user?.id"
       @toggle="toggle(u, !u.isActive)"
+      @reset="resetPassword(u)"
     />
     <template #empty>
       <EmptyState title="Tidak ada pengguna yang cocok" description="Coba kata atau tab lain." />

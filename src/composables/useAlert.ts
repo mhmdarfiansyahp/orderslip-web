@@ -44,6 +44,41 @@ export async function confirmDanger(title: string, text: string, confirmText: st
   return result.isConfirmed
 }
 
+/** Password sementara ditampilkan sekali; klik di luar tidak menutupnya supaya tidak hilang sebelum disalin. */
+export async function alertTemporaryPassword(password: string, firstName: string) {
+  const html = document.createElement('div')
+  const code = document.createElement('p')
+  code.textContent = password
+  code.className = 'mb-xs text-tile-title font-semibold tracking-wide text-text-strong select-all'
+  const note = document.createElement('p')
+  note.textContent = `Hanya ditampilkan sekali. Salin, lalu berikan ke ${firstName} secara pribadi.`
+  html.append(code, note)
+
+  await Swal.fire({
+    ...base,
+    target: target(),
+    icon: 'success',
+    iconColor: 'var(--color-success)',
+    title: 'Password sementara dibuat',
+    html,
+    showCancelButton: true,
+    cancelButtonText: 'Tutup',
+    confirmButtonText: 'Salin password',
+    allowOutsideClick: false,
+    // Tombol tetap terbuka setelah menyalin; hanya labelnya berubah.
+    preConfirm: async () => {
+      try {
+        await navigator.clipboard.writeText(password)
+        const button = Swal.getConfirmButton()
+        if (button) button.textContent = 'Tersalin'
+      } catch {
+        Swal.showValidationMessage('Tidak bisa menyalin. Pilih teks password lalu salin manual.')
+      }
+      return false
+    },
+  })
+}
+
 export async function alertError(text: string, retry?: () => void, title = 'Gagal') {
   const result = await Swal.fire({
     ...base,
