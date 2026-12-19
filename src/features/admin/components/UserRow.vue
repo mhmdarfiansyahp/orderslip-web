@@ -1,10 +1,12 @@
 <script setup lang="ts">
+import { Key, UserCheck, UserX } from 'lucide-vue-next'
 import StatusBadge from '@/components/ui/StatusBadge.vue'
 import { dateTime, initials } from '@/core/utils/format'
 import type { AdminUser } from '@/types/admin'
 
 defineProps<{ user: AdminUser; isSelf: boolean }>()
-defineEmits<{ toggle: [] }>()
+defineEmits<{ toggle: []; reset: [] }>()
+const action = 'inline-flex min-h-11 cursor-pointer items-center gap-sm px-xs font-semibold'
 </script>
 
 <template>
@@ -37,22 +39,36 @@ defineEmits<{ toggle: [] }>()
         :tone="user.isActive ? 'success' : 'neutral'"
       />
     </td>
-    <td class="px-md text-text-secondary max-lg:p-0">
+    <td class="px-md whitespace-nowrap text-text-secondary max-lg:p-0">
       <span class="lg:hidden">Login terakhir: </span
       >{{ user.lastLoginAt ? dateTime(user.lastLoginAt) : '—' }}
     </td>
-    <td class="px-page text-right max-lg:p-0">
+    <td class="px-page text-right whitespace-nowrap max-lg:p-0">
       <span v-if="isSelf" class="text-text-secondary">—</span>
-      <button
+      <div
         v-else
-        type="button"
-        class="min-h-11 cursor-pointer font-semibold"
-        :class="user.isActive ? 'text-danger' : 'text-primary'"
-        :aria-label="`${user.isActive ? 'Nonaktifkan' : 'Aktifkan'} ${user.name}`"
-        @click="$emit('toggle')"
+        class="flex justify-end gap-x-lg max-lg:flex-wrap max-lg:justify-start max-lg:gap-x-xl"
       >
-        {{ user.isActive ? 'Nonaktifkan' : 'Aktifkan' }}
-      </button>
+        <button
+          v-if="user.role === 'Owner'"
+          type="button"
+          :class="action"
+          class="text-primary"
+          :aria-label="`Reset password ${user.name}`"
+          @click="$emit('reset')"
+        >
+          <Key class="size-4.5" aria-hidden="true" />Reset password
+        </button>
+        <button
+          type="button"
+          :class="[action, user.isActive ? 'text-danger' : 'text-primary']"
+          :aria-label="`${user.isActive ? 'Nonaktifkan' : 'Aktifkan'} ${user.name}`"
+          @click="$emit('toggle')"
+        >
+          <component :is="user.isActive ? UserX : UserCheck" class="size-4.5" aria-hidden="true" />
+          {{ user.isActive ? 'Nonaktifkan' : 'Aktifkan' }}
+        </button>
+      </div>
     </td>
   </tr>
 </template>

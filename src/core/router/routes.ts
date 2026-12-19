@@ -27,6 +27,12 @@ export const routes: RouteRecordRaw[] = [
     component: () => import('@/features/auth/pages/LoginPage.vue'),
     meta: { layout: 'auth', title: 'Masuk' },
   },
+  {
+    path: '/change-password',
+    name: 'change-password',
+    component: () => import('@/features/auth/pages/ChangePasswordPage.vue'),
+    meta: { layout: 'auth', title: 'Ganti password' },
+  },
   // Guard mengganti "/" dengan beranda sesuai peran.
   { path: '/', name: 'home', component: { render: () => null } },
   owner('/dashboard', 'Ringkasan', () => import('@/features/dashboard/pages/DashboardPage.vue')),

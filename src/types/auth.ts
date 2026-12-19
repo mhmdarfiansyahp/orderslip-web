@@ -12,6 +12,14 @@ export interface User {
   role: Role
   businessId: string | null
   businessName: string | null
+  /** True setelah Super admin mereset password: pengguna wajib menggantinya dulu. */
+  mustChangePassword?: boolean
+}
+
+/** `currentPassword` tidak dikirim saat wajib ganti password (baru masuk dengan password sementara). */
+export interface ChangePasswordRequest {
+  currentPassword?: string
+  newPassword: string
 }
 
 export interface AuthResponse {

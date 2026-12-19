@@ -12,7 +12,11 @@ router.beforeEach((to) => {
   const auth = useAuthStore()
   if (!auth.user)
     return to.name === 'login' ? true : { name: 'login', query: { next: to.fullPath } }
-  if (to.name === 'login' || to.name === 'home') return auth.homePath
+  // Setelah reset password, satu-satunya halaman yang boleh dibuka adalah Ganti password.
+  if (auth.mustChangePassword)
+    return to.name === 'change-password' ? true : { name: 'change-password' }
+  if (to.name === 'login' || to.name === 'home' || to.name === 'change-password')
+    return auth.homePath
   if (to.meta.roles && !to.meta.roles.includes(auth.user.role)) return auth.homePath
   return true
 })

@@ -7,6 +7,7 @@ import type {
   AdminQuery,
   AdminUser,
   CreateUser,
+  ResetPasswordResult,
 } from '@/types/admin'
 
 export const listBusinesses = async (params: AdminQuery) =>
@@ -18,6 +19,8 @@ export const listUsers = async (params: AdminQuery) =>
 export const setUserActive = async (id: string, isActive: boolean) => {
   await http.patch(`/api/admin/users/${id}`, { isActive })
 }
+export const resetUserPassword = async (id: string) =>
+  (await http.post<ResetPasswordResult>(`/api/admin/users/${id}/reset-password`)).data
 export const createUser = async (body: CreateUser) => {
   await http.post('/api/admin/users', body)
 }

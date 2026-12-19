@@ -67,7 +67,7 @@ Semua halaman di desain sudah dibuat. Yang sengaja belum ada ditandai komentar `
 
 - URL dev `http://localhost:5171`. Dokumentasi API interaktif di `/scalar`.
 - Backend **belum mengaktifkan CORS**. Dev aman karena proxy Vite (`VITE_API_URL` kosong); produksi butuh CORS di `Program.cs` dan `VITE_API_URL` di `.env.production`.
-- Endpoint `/api/admin/*` (usaha, pengguna, buat akun, aktif/nonaktif) ada di branch `feat/admin-api` backend; perlu migrasi `AdminUserStatus` dan akun Super admin dari `SuperAdmin:Email`/`SuperAdmin:Password` sebelum dipakai. Reset password dan Ganti password belum ada.
+- Endpoint `/api/admin/*` (usaha, pengguna, buat akun, aktif/nonaktif, reset password) dan `POST /api/auth/change-password` ada di backend. Akun Super admin pertama dibuat dari `SuperAdmin:Email`/`SuperAdmin:Password` saat API menyala. Setelah reset, `user.mustChangePassword` true: guard hanya mengizinkan `/change-password`. Token lama tetap berlaku sampai 24 jam (nonaktifkan dan reset tidak memutus sesi).
 - Klaim JWT: `sub`, `email`, `name`, `role` (`Owner` | `SuperAdmin`), `business_id`.
 - Error bisnis berbentuk `{ "error": "..." }`; error 500 berbentuk ProblemDetails (`detail`); body yang tidak valid dibalas 400 otomatis dari `[ApiController]` berbentuk ValidationProblemDetails (`errors`). Login gagal juga membalas 401, jadi interceptor "sesi habis" harus mengecualikannya.
 - Enum dikirim sebagai string. Definisinya di `../orderslip-backend/OrderSlip.Domain/Enums/Enums.cs`; `PaymentStatus` punya empat nilai (`Unpaid`, `DownPayment`, `Credit`, `Paid`).

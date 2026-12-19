@@ -48,6 +48,10 @@ export interface CreateUser {
   mustChangePassword: boolean
 }
 
+export interface ResetPasswordResult {
+  temporaryPassword: string
+}
+
 export interface AdminQuery {
   status?: 'active' | 'inactive'
   q?: string
