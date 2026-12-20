@@ -66,8 +66,8 @@ Semua halaman di desain sudah dibuat. Yang sengaja belum ada ditandai komentar `
 ## Kontrak backend
 
 - URL dev `http://localhost:5171`. Dokumentasi API interaktif di `/scalar`.
-- Backend **belum mengaktifkan CORS**. Dev aman karena proxy Vite (`VITE_API_URL` kosong); produksi butuh CORS di `Program.cs` dan `VITE_API_URL` di `.env.production`.
-- Endpoint `/api/admin/*` (usaha, pengguna, buat akun, aktif/nonaktif, reset password) dan `POST /api/auth/change-password` ada di backend. Akun Super admin pertama dibuat dari `SuperAdmin:Email`/`SuperAdmin:Password` saat API menyala. Setelah reset, `user.mustChangePassword` true: guard hanya mengizinkan `/change-password`. Token lama tetap berlaku sampai 24 jam (nonaktifkan dan reset tidak memutus sesi).
+- CORS backend memakai daftar putih: variabel lingkungan `Cors__AllowedOrigins` (origin web, dipisah koma; kosong = semua origin asing ditolak). Dev aman karena proxy Vite (`VITE_API_URL` kosong). Produksi (Vercel): `VITE_API_URL` di `.env.production`, origin API yang sama di `connect-src` pada `vercel.json`, dan origin web di `Cors__AllowedOrigins`. API memasang header keamanan sendiri (nosniff, CSP, HSTS); web memasangnya lewat `vercel.json`. Menambah sumber luar (font, gambar, API) berarti menambahnya ke CSP.
+- Endpoint `/api/admin/*` (usaha, pengguna, buat akun, aktif/nonaktif, reset password) dan `POST /api/auth/change-password` ada di backend. Akun Super admin pertama dibuat dari `SuperAdmin:Email`/`SuperAdmin:Password` saat API menyala. Setelah reset, `user.mustChangePassword` true: guard hanya mengizinkan `/change-password`. Akun nonaktif langsung ditolak di setiap permintaan (cek `IsActive` saat validasi token); reset password belum memutus sesi lama yang masih aktif.
 - Klaim JWT: `sub`, `email`, `name`, `role` (`Owner` | `SuperAdmin`), `business_id`.
 - Error bisnis berbentuk `{ "error": "..." }`; error 500 berbentuk ProblemDetails (`detail`); body yang tidak valid dibalas 400 otomatis dari `[ApiController]` berbentuk ValidationProblemDetails (`errors`). Login gagal juga membalas 401, jadi interceptor "sesi habis" harus mengecualikannya.
 - Enum dikirim sebagai string. Definisinya di `../orderslip-backend/OrderSlip.Domain/Enums/Enums.cs`; `PaymentStatus` punya empat nilai (`Unpaid`, `DownPayment`, `Credit`, `Paid`).
@@ -132,6 +132,7 @@ To use a specific skill when you want to work on a particular type of task:
 3. **The skill will be automatically loaded and applied**: Based on your task requirements
 
 For example:
+
 - `Skill: frontend-ui-engineering Build a responsive dashboard component`
 - `Skill: test-driven-development Write tests for the user authentication flow`
 - `Skill: api-and-interface-design Design a RESTful API for the orders endpoint`

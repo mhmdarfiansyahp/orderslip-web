@@ -9,8 +9,7 @@ export function useUserActive(reload: () => unknown) {
       !active &&
       !(await confirmDanger(
         `Nonaktifkan akun ${user.name}?`,
-        // shortcut: token yang sudah terbit tetap berlaku sampai 24 jam, hapus kalimat sesi bila backend memutus sesi langsung.
-        `${user.name.split(' ')[0]} tidak bisa login di web maupun aplikasi HP sampai akunnya diaktifkan lagi. Data usaha dan nota tetap tersimpan. Sesi yang sedang berjalan berakhir paling lama dalam 24 jam.`,
+        `${user.name.split(' ')[0]} tidak bisa login di web maupun aplikasi HP sampai akunnya diaktifkan lagi. Data usaha dan nota tetap tersimpan.`,
         'Ya, nonaktifkan',
       ))
     )

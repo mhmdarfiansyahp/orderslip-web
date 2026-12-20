@@ -2,7 +2,7 @@
 
 Desain ada di `C:\FigCraft\Order Slip.figcraft`. Komponen ada di bagian atas kanvas, dan halaman ada di bawahnya: satu kolom per halaman, state di bawah halaman utama. Warna dan ukuran diambil dari koleksi variabel **OrderSlip**, yang sama isinya dengan `handoff/main.css`.
 
-Struktur folder mengikuti PDF (bagian "Web admin (orderslip-web)"). Ikon memakai `lucide-vue-next`.
+Struktur folder mengikuti `docs/FOLDER_STRUCTURE.md`. Ikon memakai `lucide-vue-next`.
 
 
 **Halaman di file desain (`Order Slip.figcraft`):**
@@ -22,12 +22,13 @@ Struktur folder mengikuti PDF (bagian "Web admin (orderslip-web)"). Ikon memakai
 | Toggle | On, Off | `AppToggle.vue` | `role="switch"` + `aria-checked`. |
 | Tab (filter status) | Active, Default | `AppTabs.vue` | Angka jumlah di tab; tombol dengan `aria-pressed`. |
 | StatusChip (HP) | State=Active, State=Default; prop Label, Count | `AppTabs.vue` prop `variant="chip"` | Pengganti tab di bawah 768px. |
-| StatusBadge | Belum dibayar, Lunas, Aktif, Nonaktif | `StatusBadge.vue` | Selalu ada teks, bukan warna saja. |
-| SkeletonRow | – | `DataTable.vue` prop `loading` | Jumlah baris skeleton = baris per halaman; muncul hanya bila memuat > 300 ms; tabel `aria-busy="true"`. |
+| StatusBadge | Belum dibayar, Lunas, Aktif, Nonaktif, Super admin, Owner | `StatusBadge.vue` (+ `PaymentBadge.vue` untuk status bayar nota) | Selalu ada teks, bukan warna saja. Nada: success, warning, neutral, info. |
+| StatCard | Primary, Default, Memuat | `StatCard.vue` | Prop `compact` memperkecil angka di bawah 1280px (dipakai Detail Usaha, empat kartu sebaris di tablet). |
+| SkeletonRow | – | `DataTable.vue` prop `loading`; `TableSkeletonRow.vue` (baris tabel), `SkeletonCard.vue` (kartu HP) | Jumlah baris skeleton = baris per halaman; muncul hanya bila memuat > 300 ms; tabel `aria-busy="true"`. |
 | Pagination | State=Default, State=Memuat; prop teks Info | `Pagination.vue` | "Menampilkan 1–10 dari 24 nota". Tombol halaman 40×40, sudut 8. Varian Memuat: pager pudar, tidak bisa diklik. |
 | EmptyState | prop Icon (tukar ikon), Title, Description, Tombol utama (on/off), Tombol kedua (on/off) | `EmptyState.vue` | Dipakai untuk Kosong dan Tidak ditemukan. Slot `actions` untuk tombol. |
 | DrawerHeader + DrawerFooter (Barang, Kontak, Tambah pengguna) | Header: prop Title. Footer: Batal + tombol simpan (label bisa diganti, mis. "Buat akun") | `AppDrawer.vue` | Lebar 480, kanan, latar `bg-backdrop`. Isi form berbeda per halaman (slot default); header dan footer seragam. Ringkasan error di atas form. Esc/Tutup = Batal. |
-| SweetAlert | Success, Warning, Error, Info | `composables/useAlert.ts` (SweetAlert2) | Menggantikan `AppToast`, `ConfirmDialog`, dan `useToast` di daftar PDF. Gaya ada di `main.css` (`.swal2-*`). |
+| SweetAlert | Success, Warning, Error, Info, Password sementara | `composables/useAlert.ts` (SweetAlert2) | Menggantikan `AppToast`, `ConfirmDialog`, dan `useToast` di daftar PDF. Gaya ada di `main.css` (`.swal2-*`). |
 
 ### Pemakaian SweetAlert (`useAlert.ts`)
 
@@ -36,7 +37,8 @@ Struktur folder mengikuti PDF (bagian "Web admin (orderslip-web)"). Ikon memakai
 | Berhasil menyimpan, tandai lunas | `success` | `timer: 3000, timerProgressBar: true`. Tombol "Urungkan" untuk tandai lunas. |
 | Hapus nota/barang/kontak, nonaktifkan akun | `warning` | `showCancelButton, focusCancel: true, confirmButtonColor: var(--color-danger)`, teks tombol menyebut aksinya ("Ya, hapus nota"). |
 | Gagal memuat/menyimpan | `error` | Tanpa timer, tombol "Coba lagi" menjalankan ulang request. |
-| 401 dari API (sesi habis) | `info` | `allowOutsideClick: false, allowEscapeKey: false`, "Masuk lagi" → `/login?next=<route>`. |
+| 401 dari API (sesi habis, termasuk akun yang baru dinonaktifkan) | `info` | `allowOutsideClick: false, allowEscapeKey: false`, "Masuk lagi" → `/login?next=<route>`. |
+| Reset password Owner | konfirmasi `warning`, lalu `info` berisi password sementara | Password 12 karakter dari API, tombol "Salin password" (bila gagal: pesan agar disalin manual). Hanya tampil sekali. Pengguna wajib menggantinya di `/change-password`. |
 
 ## 2. Komponen layout (`src/components/layout/`, `src/layouts/`)
 
@@ -44,7 +46,7 @@ Struktur folder mengikuti PDF (bagian "Web admin (orderslip-web)"). Ikon memakai
 | --- | --- | --- |
 | SideNav + NavItem (Default, Active, Hover, Focus) | `SideNav.vue` | Lebar 260. Menu Owner: Ringkasan, Riwayat Nota, Barang, Kontak, Profil Usaha. Menu SuperAdmin: Daftar Usaha, Daftar Pengguna. Bawah: kartu usaha/pengguna + Keluar. `aria-current="page"` untuk menu aktif. |
 | Logo/Lockup | `AppLogo.vue` | Logo milik pemilik aplikasi: jangan diubah bentuk, warna, atau proporsinya. |
-| Page Header | `PageHeader.vue` | Judul `text-page-title font-bold` + subjudul + slot aksi kanan. |
+| Page Header | `PageHeader.vue` | Judul `text-page-title font-bold` + subjudul + slot aksi kanan. Slot `avatar` untuk inisial di kiri judul (Detail Usaha). Prop `subtitle-short` + `inline` memendekkan subjudul dan menaruh tombol di samping judul di bawah 1024px (Daftar Pengguna, Template Usaha). |
 | Skip link "Lewati ke konten utama" | `OwnerLayout.vue`, `AdminLayout.vue` | `sr-only focus:not-sr-only`, menuju `<main id="konten">`. |
 | Login | `AuthLayout.vue` | Tanpa sidebar. |
 | TopBar (prop Initials) | `TopBar.vue` | Tampil di bawah 1024px sebagai ganti SideNav. Tombol hamburger (`aria-label="Buka menu"`, `aria-expanded`) membuka SideNav sebagai drawer kiri 260 di atas backdrop 50%. Tutup: klik backdrop, Esc, atau pilih menu; fokus dikunci di dalam drawer. |
@@ -53,21 +55,23 @@ Struktur folder mengikuti PDF (bagian "Web admin (orderslip-web)"). Ikon memakai
 
 | FigCraft | Fitur | File |
 | --- | --- | --- |
-| StatCard (Primary, Default) | dashboard | `StatCard.vue` |
+| StatCard (Primary, Default) | dashboard, admin | `components/ui/StatCard.vue` (bukan di folder fitur: dipakai dua fitur) |
 | Grafik 6 bulan, 5 barang terbanyak | dashboard | `MonthlyChart.vue`, `TopItems.vue` (vue-chartjs) + tautan "Lihat sebagai tabel" |
-| SlipCard (prop No, Penerima, Tanggal, Total; StatusBadge dan tombol Aksi bisa diganti) | slips | `SlipCard.vue`: pengganti SlipRow di bawah 768px. Belum dibayar → "Tandai lunas", Lunas → "Lihat detail". |
+| SlipCard (prop No, Penerima, Tanggal, Total; StatusBadge dan tombol Aksi bisa diganti) | slips | Bagian dari `components/slip/SlipRow.vue` (baris tabel di ≥ 768px, kartu di bawahnya). Belum dibayar → "Tandai lunas", Lunas → "Lihat detail". Tidak ada file `SlipCard.vue`. |
 | TemplateCard | admin | `TemplateCard.vue` |
 | SlipRow | slips | `SlipRow.vue` (baris bisa difokus: `tabindex="0"`, Enter = buka detail) |
 | NotaView + NotaLine | slips | `NotaView.vue`: sama dengan gambar WA. Total Qty hanya menjumlahkan barang; baris bersatuan `rp` tidak dihitung dan kolom BANYAKNYA dikosongkan (keputusan 7 Des 2026). |
 | ItemRow | items | `ItemRow.vue` (naik/turun urutan, Ubah, Hapus) |
 | ContactRow | contacts | `ContactRow.vue` (badge Default, "Jadikan default") |
-| BusinessRow, UserRow | admin | `BusinessRow.vue`, `UserRow.vue` |
+| BusinessRow, UserRow | admin | `BusinessRow.vue`, `UserRow.vue`: baris tabel di ≥ 1024px, kartu dua kolom (label di atas nilai, garis pemisah sebelum aksi) di bawahnya. UserRow: aksi "Reset password" (hanya Owner) dan "Nonaktifkan/Aktifkan"; akun sendiri tidak punya aksi. |
+| Tambah pengguna (drawer) | admin | `UserFormDrawer.vue`: Role Owner/Super admin, nama usaha (hanya Owner), password sementara + "Buat otomatis", sakelar "Wajib ganti password saat login pertama". |
 
 ## 4. Halaman → route
 
 | Frame di FigCraft | Route | Halaman (`features/*/pages/`) |
 | --- | --- | --- |
 | Login – Web (+ Error, Memproses, Akun nonaktif) | `/login` | `auth/pages/LoginPage.vue` |
+| Ganti password – Web / HP (Owner dan Super admin) | `/change-password` | `auth/pages/ChangePasswordPage.vue` (dipaksa setelah reset password; "Password saat ini" tidak ditanya karena pengguna baru masuk dengan password sementara) |
 | Ringkasan – Web (+ Hover, Memuat) | `/dashboard` | `dashboard/pages/DashboardPage.vue` |
 | Riwayat Nota – Web (+ Kosong, Memuat, Fokus keyboard) | `/slips` | `slips/pages/SlipListPage.vue` |
 | Detail Nota – Web (+ Lunas, Konfirmasi hapus) | `/slips/:id` | `slips/pages/SlipDetailPage.vue` |
@@ -80,7 +84,7 @@ Struktur folder mengikuti PDF (bagian "Web admin (orderslip-web)"). Ikon memakai
 | Template Usaha – Web (+ Ubah template) | `/admin/templates` (usulan; PDF hanya menyebut di tabel peran) | `admin/pages/TemplateListPage.vue` |
 | Halaman tidak ditemukan – Web (404) | `/:pathMatch(.*)*` | `NotFoundPage.vue` |
 
-Guard (dari PDF): belum login → `/login`; sudah login lalu buka `/login` → beranda sesuai peran; peran tidak cocok → beranda sesuai peran (bukan 404).
+Guard: belum login → `/login`; sudah login lalu buka `/login` → beranda sesuai peran; peran tidak cocok → beranda sesuai peran (bukan 404); `mustChangePassword` → hanya `/change-password`.
 
 ## 5. Ukuran web vs aplikasi HP
 

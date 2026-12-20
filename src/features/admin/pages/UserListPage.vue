@@ -39,9 +39,9 @@ function saved(name: string) {
     subtitle-short="Semua akun Owner dan Super admin."
     inline
   >
-    <AppButton @click="adding = true"
-      >Tambah<span class="max-lg:sr-only"> pengguna</span></AppButton
-    >
+    <AppButton @click="adding = true">
+      <span>Tambah<span class="max-lg:sr-only"> pengguna</span></span>
+    </AppButton>
   </PageHeader>
 
   <DataTable

@@ -12,7 +12,9 @@ import { templates } from '../templates'
     subtitle-short="Dipilih pemilik saat pertama membuka aplikasi HP."
     inline
   >
-    <AppButton disabled>Tambah<span class="max-lg:sr-only"> template</span></AppButton>
+    <AppButton disabled
+      ><span>Tambah<span class="max-lg:sr-only"> template</span></span></AppButton
+    >
   </PageHeader>
   <p class="mb-lg rounded-card border border-warning-border bg-warning-soft p-md text-warning-text">
     Data contoh. Menambah dan menyimpan template belum bisa karena backend belum menyediakannya.
