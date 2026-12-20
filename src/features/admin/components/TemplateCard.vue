@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
+import { Pencil } from 'lucide-vue-next'
 import StatusBadge from '@/components/ui/StatusBadge.vue'
 import { modeLabel, type Template } from '../templates'
 
@@ -26,8 +27,8 @@ defineProps<{ template: Template }>()
       <p class="text-label text-text-secondary">{{ template.items.length }} barang</p>
       <RouterLink
         :to="`/admin/templates/${template.id}`"
-        class="inline-flex min-h-11 items-center font-semibold text-primary"
-        >Ubah template</RouterLink
+        class="inline-flex min-h-11 items-center gap-sm font-semibold text-primary"
+        ><Pencil class="size-4.5" aria-hidden="true" />Ubah template</RouterLink
       >
     </div>
   </article>

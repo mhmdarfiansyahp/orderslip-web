@@ -9,7 +9,7 @@ import StatCard from '@/components/ui/StatCard.vue'
 import StatusBadge from '@/components/ui/StatusBadge.vue'
 import { useAsync } from '@/composables/useAsync'
 import { useUserActive } from '@/composables/useUserActive'
-import { dateTime, longDate, rupiah } from '@/core/utils/format'
+import { initials, lastSeen, longDate, rupiah } from '@/core/utils/format'
 import { getAdminBusiness } from '@/services/admin.service'
 
 const id = String(useRoute().params.id)
@@ -22,7 +22,10 @@ const info = computed(() => {
   return [
     ['Alamat', b.address ?? '—'],
     ['Jenis usaha', b.businessType ?? '—'],
-    ['Prefix nomor nota', `${b.slipPrefix} · terakhir ke-${b.lastSlipNumber}`],
+    [
+      'Prefix nomor nota',
+      `${b.slipPrefix} · terakhir ${b.slipPrefix}-${String(b.lastSlipNumber).padStart(4, '0')}`,
+    ],
     ['Teks penutup', b.footerText ?? '—'],
   ]
 })
@@ -40,8 +43,15 @@ const card = 'rounded-card border border-border bg-surface p-page'
   <template v-if="data">
     <PageHeader
       :title="data.name"
-      :subtitle="`${data.businessType ?? 'Usaha'} · Terdaftar ${longDate(data.createdAt)} · Terakhir aktif ${data.lastActiveAt ? dateTime(data.lastActiveAt) : '—'}`"
+      :subtitle="`${data.businessType ?? 'Usaha'} · Terdaftar ${longDate(data.createdAt)} · Terakhir aktif ${data.lastActiveAt ? lastSeen(data.lastActiveAt).replace(/^H/, 'h').replace(/^K/, 'k') : '—'}`"
     >
+      <template #avatar>
+        <span
+          class="grid size-12 shrink-0 place-items-center rounded-control bg-primary-soft font-semibold text-primary-dark"
+          aria-hidden="true"
+          >{{ initials(data.name) }}</span
+        >
+      </template>
       <template #badge>
         <StatusBadge
           :label="data.isActive ? 'Aktif' : 'Tidak aktif'"
@@ -49,19 +59,22 @@ const card = 'rounded-card border border-border bg-surface p-page'
         />
       </template>
     </PageHeader>
-    <div class="grid gap-lg max-md:grid-cols-2 md:grid-cols-2 xl:grid-cols-4">
+    <div class="grid gap-lg grid-cols-2 md:grid-cols-4">
       <StatCard
+        compact
         label="Jumlah nota"
         :value="`${data.slipCount} nota`"
         :note="`${data.monthSlipCount} nota bulan ini`"
       />
-      <StatCard label="Total nota bulan ini" :value="rupiah(data.monthTotal)" />
+      <StatCard compact label="Total nota bulan ini" :value="rupiah(data.monthTotal)" />
       <StatCard
+        compact
         label="Belum dibayar"
         :value="rupiah(data.unpaidTotal)"
         :note="`${data.unpaidCount} nota`"
       />
       <StatCard
+        compact
         label="Data master"
         :value="`${data.itemCount} barang`"
         :note="`${data.contactCount} kontak`"
@@ -83,9 +96,20 @@ const card = 'rounded-card border border-border bg-surface p-page'
       </section>
       <section :class="card" class="flex flex-col gap-md">
         <h2 class="text-section-title font-semibold">Pemilik</h2>
-        <div>
-          <p class="font-semibold">{{ data.ownerName }}</p>
-          <p class="text-label text-text-secondary">{{ data.ownerEmail }}</p>
+        <div class="flex items-center gap-md">
+          <span
+            class="grid size-9 shrink-0 place-items-center rounded-pill bg-muted text-caption font-semibold text-text-strong"
+            aria-hidden="true"
+            >{{ initials(data.ownerName) }}</span
+          >
+          <div>
+            <p class="font-semibold">{{ data.ownerName }}</p>
+            <p class="text-label text-text-secondary">{{ data.ownerEmail }}</p>
+          </div>
+        </div>
+        <div class="flex items-center justify-between text-label">
+          <span class="text-text-secondary">Role</span>
+          <span class="font-semibold">Owner</span>
         </div>
         <AppButton variant="outline" to="/admin/users">Lihat di Daftar Pengguna</AppButton>
         <AppButton

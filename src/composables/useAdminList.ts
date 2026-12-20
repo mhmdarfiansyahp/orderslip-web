@@ -31,9 +31,9 @@ export function useAdminList<T>(fetch: (query: AdminQuery) => Promise<AdminList<
     computed(() => {
       const c = state.data.value?.counts
       return [
-        { value: 'all', label: 'Semua', count: c?.all },
-        { value: 'active', label: 'Aktif', count: c?.active },
-        { value: 'inactive', label: inactiveLabel, count: c?.inactive },
+        { value: 'all', label: 'Semua', count: c ? c.all : '–' },
+        { value: 'active', label: 'Aktif', count: c ? c.active : '–' },
+        { value: 'inactive', label: inactiveLabel, count: c ? c.inactive : '–' },
       ]
     })
 

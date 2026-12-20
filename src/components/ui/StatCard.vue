@@ -1,5 +1,13 @@
 <script setup lang="ts">
-defineProps<{ label: string; value: string; note?: string; primary?: boolean; loading?: boolean }>()
+defineProps<{
+  label: string
+  value: string
+  note?: string
+  primary?: boolean
+  loading?: boolean
+  /** Angka lebih kecil di HP, untuk kartu dua kolom. */
+  compact?: boolean
+}>()
 </script>
 
 <template>
@@ -20,7 +28,12 @@ defineProps<{ label: string; value: string; note?: string; primary?: boolean; lo
     </template>
     <template v-else>
       <p class="text-label" :class="{ 'text-text-secondary': !primary }">{{ label }}</p>
-      <p class="my-xs text-total-amount font-bold">{{ value }}</p>
+      <p
+        class="my-xs text-total-amount font-bold"
+        :class="{ 'whitespace-nowrap max-xl:text-section-title': compact }"
+      >
+        {{ value }}
+      </p>
       <p class="text-label" :class="{ 'text-text-secondary': !primary }">{{ note }}</p>
     </template>
   </div>

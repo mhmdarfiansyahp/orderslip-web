@@ -13,6 +13,7 @@ import { useResetPassword } from '@/composables/useResetPassword'
 import { useUserActive } from '@/composables/useUserActive'
 import { listUsers } from '@/services/admin.service'
 import { useAuthStore } from '@/stores/auth.store'
+import TableSkeletonRow from '@/components/ui/TableSkeletonRow.vue'
 import UserFormDrawer from '../components/UserFormDrawer.vue'
 import UserRow from '../components/UserRow.vue'
 
@@ -35,14 +36,18 @@ function saved(name: string) {
   <PageHeader
     title="Daftar Pengguna"
     subtitle="Semua akun Owner dan Super admin. Akun baru dibuat dari aplikasi HP atau oleh Super admin di sini."
+    subtitle-short="Semua akun Owner dan Super admin."
+    inline
   >
-    <AppButton @click="adding = true">Tambah pengguna</AppButton>
+    <AppButton @click="adding = true"
+      >Tambah<span class="max-lg:sr-only"> pengguna</span></AppButton
+    >
   </PageHeader>
 
   <DataTable
     caption="Pengguna"
     :loading="loading"
-    :skeleton="showSkeleton"
+    :skeleton="showSkeleton && !data"
     :rows="6"
     :error="error"
     :empty="!data?.items.length"
@@ -66,6 +71,7 @@ function saved(name: string) {
         <th scope="col" class="px-page text-right font-normal">Aksi</th>
       </tr>
     </template>
+    <template #skeleton><TableSkeletonRow /></template>
     <UserRow
       v-for="u in data?.items"
       :key="u.id"
@@ -77,7 +83,7 @@ function saved(name: string) {
     <template #empty>
       <EmptyState title="Tidak ada pengguna yang cocok" description="Coba kata atau tab lain." />
     </template>
-    <template #footer>
+    <template v-if="data" #footer>
       <Pagination
         :page="page"
         :page-size="data?.pageSize ?? 6"

@@ -83,7 +83,7 @@ async function save() {
       id="user-businessName"
       v-model="form.businessName"
       label="Nama usaha (wajib)"
-      hint="Usaha baru dibuat bersama akun ini."
+      hint="Usaha baru dibuat bersama akun ini. Tidak tampil bila role Super admin."
       :error="shown('businessName')"
       @blur="touched.businessName = true"
     />

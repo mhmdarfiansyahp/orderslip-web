@@ -9,8 +9,10 @@ import { templates } from '../templates'
   <PageHeader
     title="Template Usaha"
     subtitle="Dipilih pemilik saat pertama membuka aplikasi HP, untuk mengisi barang, satuan, dan mode nota awal."
+    subtitle-short="Dipilih pemilik saat pertama membuka aplikasi HP."
+    inline
   >
-    <AppButton disabled>Tambah template</AppButton>
+    <AppButton disabled>Tambah<span class="max-lg:sr-only"> template</span></AppButton>
   </PageHeader>
   <p class="mb-lg rounded-card border border-warning-border bg-warning-soft p-md text-warning-text">
     Data contoh. Menambah dan menyimpan template belum bisa karena backend belum menyediakannya.

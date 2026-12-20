@@ -16,16 +16,19 @@ defineProps<{
     class="mb-page flex flex-wrap items-center justify-between gap-lg"
     :class="{ 'max-lg:flex-nowrap max-lg:items-start': inline }"
   >
-    <div>
-      <div class="flex flex-wrap items-center gap-md">
-        <h1 class="text-page-title font-bold">{{ title }}</h1>
-        <slot name="badge" />
+    <div class="flex items-center gap-lg">
+      <slot name="avatar" />
+      <div>
+        <div class="flex flex-wrap items-center gap-md">
+          <h1 class="text-page-title font-bold">{{ title }}</h1>
+          <slot name="badge" />
+        </div>
+        <p v-if="subtitle" class="text-body text-text-secondary">
+          <span :class="{ 'max-lg:hidden': subtitleShort }">{{ subtitle }}</span>
+          <span v-if="subtitleShort" class="lg:hidden">{{ subtitleShort }}</span>
+          <span v-if="subtitleMore" class="max-lg:hidden">{{ ` ${subtitleMore}` }}</span>
+        </p>
       </div>
-      <p v-if="subtitle" class="text-body text-text-secondary">
-        <span :class="{ 'max-lg:hidden': subtitleShort }">{{ subtitle }}</span>
-        <span v-if="subtitleShort" class="lg:hidden">{{ subtitleShort }}</span>
-        <span v-if="subtitleMore" class="max-lg:hidden">{{ ` ${subtitleMore}` }}</span>
-      </p>
     </div>
     <div v-if="$slots.default" class="flex flex-wrap gap-md" :class="actionsClass">
       <slot />

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Search } from 'lucide-vue-next'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppTabs from '@/components/ui/AppTabs.vue'
@@ -8,6 +9,7 @@ import Pagination from '@/components/ui/Pagination.vue'
 import SearchBox from '@/components/ui/SearchBox.vue'
 import { useAdminList } from '@/composables/useAdminList'
 import { listBusinesses } from '@/services/admin.service'
+import TableSkeletonRow from '@/components/ui/TableSkeletonRow.vue'
 import BusinessRow from '../components/BusinessRow.vue'
 
 const { data, error, loading, showSkeleton, reload, tab, search, q, page, tabs } =
@@ -24,7 +26,7 @@ const statusTabs = tabs('Tidak aktif')
   <DataTable
     caption="Usaha"
     :loading="loading"
-    :skeleton="showSkeleton"
+    :skeleton="showSkeleton && !data"
     :rows="6"
     :error="error"
     :empty="!data?.items.length"
@@ -44,20 +46,22 @@ const statusTabs = tabs('Tidak aktif')
         <th scope="col" class="px-page text-right font-normal">Aksi</th>
       </tr>
     </template>
+    <template #skeleton><TableSkeletonRow /></template>
     <BusinessRow v-for="b in data?.items" :key="b.id" :business="b" />
     <template #empty>
       <EmptyState
-        title="Tidak ada usaha yang cocok"
+        :icon="q ? Search : undefined"
+        :title="q ? 'Usaha tidak ditemukan' : 'Tidak ada usaha yang cocok'"
         :description="
           q
-            ? `Tidak ada usaha dengan kata “${q}”. Coba nama usaha atau pemilik lain.`
+            ? `Tidak ada usaha atau pemilik dengan kata “${q}”. Periksa ejaan, atau cari dengan email pemilik.`
             : 'Belum ada usaha di tab ini.'
         "
       >
         <AppButton v-if="q" variant="outline" @click="search = ''">Hapus pencarian</AppButton>
       </EmptyState>
     </template>
-    <template #footer>
+    <template v-if="data" #footer>
       <Pagination
         :page="page"
         :page-size="data?.pageSize ?? 6"

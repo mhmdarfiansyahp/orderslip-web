@@ -18,6 +18,14 @@ export const dateTime = date({
   hour: '2-digit',
   minute: '2-digit',
 })
+/** "Hari ini, 20:16", "Kemarin, 18:40", atau "5 Des 2026, 09:12" (jam dengan titik dua, seperti desain). */
+export function lastSeen(s: string) {
+  const day = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
+  const when = toDate(s)
+  const diff = Math.round((day(new Date()) - day(when)) / 864e5)
+  const time = stamp(when).slice(11, 16)
+  return `${diff === 0 ? 'Hari ini' : diff === 1 ? 'Kemarin' : shortDate(s)}, ${time}`
+}
 export const weekdayDate = date({
   weekday: 'short',
   day: 'numeric',
