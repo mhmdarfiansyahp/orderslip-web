@@ -19,10 +19,10 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function changePassword(request: ChangePasswordRequest) {
-    await apiChangePassword(request)
-    if (!session.value) return
-    session.value = { ...session.value, user: { ...session.value.user, mustChangePassword: false } }
-    saveSession(session.value)
+    // Token lama berhenti berlaku setelah password berubah; API membalas token baru.
+    const { token, user } = await apiChangePassword(request)
+    saveSession({ token, user })
+    session.value = loadSession()
   }
 
   function logout() {

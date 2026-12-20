@@ -614,7 +614,7 @@ Diuji 20 Des 2026 dalam dua ronde, dengan serangan nyata ke API lokal dan databa
 **Batas yang diketahui**
 
 - Token login ada di `localStorage`; bila ada celah XSS suatu hari, token bisa dicuri. Pertahanannya CSP dan tidak adanya `v-html`. Alternatif lebih kuat: cookie `HttpOnly` dari backend.
-- Reset password belum memutus sesi lama yang masih berlaku (sampai 24 jam). Menonaktifkan akun sudah memutus seketika.
+- Reset atau ganti password memutus semua sesi lama seketika (token membawa klaim `pwd`, cap dari hash password; dicek di setiap permintaan). Menonaktifkan akun juga memutus seketika. `POST /api/auth/change-password` membalas token baru, yang dipakai web setelah ganti password. Setelah API dideploy, semua pengguna yang sedang masuk (web dan HP) harus masuk lagi satu kali, karena token lama belum membawa klaim `pwd`.
 - Pembatasan percobaan login per IP, belum per akun.
 - Halaman pendaftaran menyebut "Email sudah terdaftar", sehingga alamat yang terdaftar bisa ditebak; sudah dibatasi 10 percobaan per menit.
 - Unggahan logo lebih dari batas dibalas 500, bukan 413 (tidak berbahaya).
