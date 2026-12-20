@@ -29,13 +29,13 @@ const note = computed(() => {
           aria-hidden="true"
           >{{ initials(business.name) }}</span
         >
-        <div>
+        <div class="max-w-72 break-words">
           <p class="font-semibold">{{ business.name }}</p>
           <p class="text-label text-text-secondary">{{ business.businessType }}</p>
         </div>
       </div>
     </td>
-    <td class="px-md max-lg:col-span-2 max-lg:p-0">
+    <td class="max-w-56 px-md break-words max-lg:col-span-2 max-lg:max-w-none max-lg:p-0">
       <p>{{ business.ownerName }}</p>
       <p class="text-label text-text-secondary">{{ business.ownerEmail }}</p>
     </td>

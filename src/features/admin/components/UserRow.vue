@@ -22,7 +22,7 @@ const action = 'inline-flex min-h-11 cursor-pointer items-center gap-sm px-xs fo
           aria-hidden="true"
           >{{ initials(user.name) }}</span
         >
-        <div>
+        <div class="max-w-60 break-words">
           <p class="font-semibold">{{ user.name }}</p>
           <p class="text-label text-text-secondary">{{ user.email }}</p>
         </div>
@@ -40,7 +40,7 @@ const action = 'inline-flex min-h-11 cursor-pointer items-center gap-sm px-xs fo
     </td>
     <td class="px-md max-lg:p-0">
       <span class="block text-caption text-text-secondary lg:hidden">Usaha</span>
-      {{ user.businessName ?? '—' }}
+      <span class="inline-block max-w-52 break-words">{{ user.businessName ?? '—' }}</span>
     </td>
     <td class="px-md max-lg:hidden">
       <StatusBadge

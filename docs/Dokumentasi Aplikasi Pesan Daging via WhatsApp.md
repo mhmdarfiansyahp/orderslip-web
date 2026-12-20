@@ -586,7 +586,12 @@ Variabel lingkungan API:
 
 ### Keamanan
 
-Diuji 20 Des 2026 dengan serangan nyata ke API lokal dan database uji (bukan produksi): 36 dari 37 pengujian lolos; satu celah (token akun nonaktif masih berlaku sampai 24 jam) ditemukan dan sudah diperbaiki di kode; berlaku setelah API dideploy ulang.
+Diuji 20 Des 2026 dalam dua ronde, dengan serangan nyata ke API lokal dan database uji, ditambah pemeriksaan tanpa login ke server produksi.
+
+- **Ronde 1** (akses, token, SQL injection, hash password): 36 dari 37 lolos. Celah yang ditemukan: token akun nonaktif masih berlaku sampai 24 jam. Sudah diperbaiki.
+- **Ronde 2** (penyalahgunaan input dan logika, 84 pengujian): ditemukan dan diperbaiki (1) dua nota dibuat serentak oleh usaha yang sama berebut nomor dan yang kalah mendapat error 500, sekarang mengulang otomatis; (2) nama barang kembar serentak menghasilkan 500, sekarang 409; (3) karakter NUL di teks dan `page=2147483647` membuat 500; (4) jenis baris/kontak/mode nota di luar daftar diterima; (5) waktu jawab login berbeda untuk email terdaftar (±180 ms) dan tidak terdaftar (±15 ms), sehingga email terdaftar bisa ditebak; sekarang seragam. Hasil akhir: 84 lolos, 0 gagal.
+- **Produksi** (hanya permintaan tanpa login, tanpa membuat data): hanya port 22, 80, 443 terbuka; SSH hanya kunci; TLS 1.3 dengan sertifikat Let's Encrypt, TLS 1.0/1.1 ditolak; tidak ada dokumentasi API atau berkas sensitif yang terbuka; token palsu, SQL injection, dan 8 variasi CORS ditolak; pembatas login aktif dan tidak bisa dilewati dengan header `X-Forwarded-For` palsu.
+- Perbaikan ronde 1 dan 2 baru berlaku di produksi setelah API dideploy ulang (`~/deploy.sh`).
 
 | Hal | Cara kerja | Hasil uji |
 | --- | --- | --- |
@@ -595,6 +600,9 @@ Diuji 20 Des 2026 dengan serangan nyata ke API lokal dan database uji (bukan pro
 | Pemisahan data antar usaha | Setiap query memfilter `BusinessId` dari token, termasuk saat nota merujuk kontak, barang, atau satuan. | Usaha B tidak bisa baca/ubah/hapus data A (404) dan tidak bisa memakai kontak/barang A di nota barunya (400) |
 | Token | JWT HS256, berlaku 24 jam, issuer dan audience dicek. Di setiap permintaan, akun dicek masih aktif. | Token palsu (alg none, role diubah, business_id diganti, kunci salah, kedaluwarsa) → 401. Akun nonaktif → 401 seketika |
 | SQL injection | Semua query lewat EF Core (berparameter); tidak ada SQL mentah. | 7 payload di login, pencarian, dan filter: tidak ada 500, jeda, atau data bocor |
+| Input tidak wajar | Jumlah dan harga divalidasi (positif, batas atas, maksimal 2 desimal, satuan tanpa desimal tidak boleh pecahan); panjang teks dibatasi; jenis baris, mode nota, dan jenis kontak harus nilai yang dikenal; karakter NUL dibuang saat JSON dibaca dan `%00` di query ditolak; halaman dibatasi 1.000.000. | Angka negatif, nol, raksasa, overflow, 3000 baris, teks 5000 karakter, NUL, JSON 100 ribu tingkat: semua 400, tidak ada 500 |
+| Permintaan serentak | Nomor nota dijaga indeks unik; yang kalah berebut mengulang sampai 8 kali. Pelanggaran data unik lain dijawab 409. `ClientRequestId` yang sama tidak membuat nota ganda. | 25 nota serentak: tidak ada 500 dan nomor tak pernah ganda |
+| Tebak email lewat waktu | Email tak terdaftar tetap menjalankan satu hashing, jadi waktu jawab login sama. | ±84 ms vs ±90 ms |
 | Eskalasi role | Pendaftaran publik selalu membuat Owner; Super admin hanya dibuat Super admin lain. Super admin tidak bisa menonaktifkan diri sendiri atau mereset password Super admin. | Field `role: SuperAdmin` saat register diabaikan |
 | Brute force | Batas 10 permintaan per menit per IP untuk login, daftar, dan ganti password (429). Pesan login sama untuk email tak ada dan password salah. | 429 setelah percobaan ke-10 |
 | Unggahan (malware) | Satu-satunya unggahan: logo, maksimal 500 KB, jenis file dicek dari isi (PNG/JPEG), bukan header kiriman. | SVG, HTML, dan `.exe` ditolak |
