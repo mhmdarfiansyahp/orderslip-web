@@ -5,7 +5,7 @@ import { countsAsQty, totalQty } from '@/core/utils/slip-rules'
 import type { Slip } from '@/types/slip'
 
 const props = defineProps<{ slip: Slip }>()
-// Dihitung di sini: totalQty dari API masih ikut menghitung potongan (aturan lama).
+// Total Qty: hanya baris barang, bukan satuan rp (aturan sama dengan API).
 const qty = computed(() => totalQty(props.slip.lines))
 const money = (n: number) => `${n < 0 ? '−' : ''}${formatNumber(Math.abs(n))}`
 const printed = computed(() => stamp(props.slip.printedAt ?? new Date()))

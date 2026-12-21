@@ -61,7 +61,7 @@ Semua halaman di desain sudah dibuat. Yang sengaja belum ada ditandai komentar `
 - `/admin/templates` dibuat walau masih usulan.
 - Komponen yang dipakai dua fitur ada di `components/` (mis. `components/slip/`).
 - Data yang dipakai dua fitur ada di `src/data/` (mis. `templates.json`).
-- Total Qty dihitung di web (`core/utils/slip-rules.ts`) karena `totalQty` dari API masih ikut menghitung potongan.
+- Total Qty hanya baris barang, bukan satuan `rp`. Web menghitungnya sendiri dari baris nota (`core/utils/slip-rules.ts`); `totalQty` API dan Ringkasan memakai aturan yang sama.
 
 ## Kontrak backend
 

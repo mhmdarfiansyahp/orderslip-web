@@ -11,9 +11,7 @@ const benefits = [
 <template>
   <div class="grid min-h-dvh lg:grid-cols-[4fr_5fr]">
     <aside class="hidden flex-col justify-end gap-page bg-primary p-16 text-on-primary lg:flex">
-      <h2 class="max-w-128 text-[40px] leading-12 font-bold">
-        Pantau nota dan belanja usaha dari laptop.
-      </h2>
+      <h2 class="max-w-128 text-display font-bold">Pantau nota dan belanja usaha dari laptop.</h2>
       <p class="max-w-128 text-tile-title">
         Lihat ringkasan, cek nota yang belum dibayar, dan atur data usaha. Membuat dan mengirim nota
         tetap lewat aplikasi OrderSlip di HP.

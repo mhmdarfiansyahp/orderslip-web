@@ -23,7 +23,10 @@ export async function renderNota(slip: Slip) {
     const nota = host.firstElementChild as HTMLElement
     return await toPng(nota, {
       pixelRatio: 1080 / nota.offsetWidth,
-      backgroundColor: '#ffffff',
+      // Nota selalu di atas putih (token surface), apa pun tema halamannya.
+      backgroundColor: getComputedStyle(document.documentElement)
+        .getPropertyValue('--color-surface')
+        .trim(),
     })
   } finally {
     render(null, host)

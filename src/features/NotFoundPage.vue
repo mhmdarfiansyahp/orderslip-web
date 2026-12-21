@@ -12,7 +12,7 @@ const router = useRouter()
   <div class="flex min-h-dvh flex-col p-page">
     <AppLogo />
     <main class="flex flex-1 flex-col items-center justify-center gap-lg text-center">
-      <p class="text-[64px] leading-none font-bold text-primary">404</p>
+      <p class="text-error-code font-bold text-primary">404</p>
       <h1 class="text-page-title font-bold">Halaman tidak ditemukan</h1>
       <p class="max-w-120 text-tile-title text-text-secondary">
         Alamat yang Anda buka tidak ada atau sudah dipindah. Kalau Anda membuka tautan nota lama,

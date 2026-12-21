@@ -80,6 +80,10 @@
   --text-label--line-height: 1.4;
   --text-caption: 12px;
   --text-caption--line-height: 1.35;
+  --text-display: 40px; /* judul panel kiri halaman masuk */
+  --text-display--line-height: 1.2;
+  --text-error-code: 64px; /* angka 404 */
+  --text-error-code--line-height: 1;
 
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
 }
