@@ -1,5 +1,5 @@
 // Bentuk respons /api/admin/*, sama dengan `AdminDtos.cs` di backend.
-import type { Role } from './enums'
+import type { PaymentStatus, Role, SlipMode } from './enums'
 import type { PagedResult } from './paged'
 
 export interface AdminBusiness {
@@ -27,6 +27,10 @@ export interface AdminBusinessDetail extends AdminBusiness {
   unpaidCount: number
   itemCount: number
   contactCount: number
+  prevMonthTotal: number
+  ownerLastLoginAt: string | null
+  modes: SlipMode[]
+  paymentStatuses: PaymentStatus[]
 }
 
 export interface AdminUser {

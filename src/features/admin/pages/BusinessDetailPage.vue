@@ -9,12 +9,32 @@ import StatCard from '@/components/ui/StatCard.vue'
 import StatusBadge from '@/components/ui/StatusBadge.vue'
 import { useAsync } from '@/composables/useAsync'
 import { useUserActive } from '@/composables/useUserActive'
-import { initials, lastSeen, longDate, rupiah } from '@/core/utils/format'
+import { initials, lastSeen, longDate, monthName, rupiah } from '@/core/utils/format'
 import { getAdminBusiness } from '@/services/admin.service'
+import { modeLabel } from '../templates'
 
 const id = String(useRoute().params.id)
 const { data, error, loading, reload } = useAsync(() => getAdminBusiness(id))
 const toggle = useUserActive(reload)
+
+// Sama dengan badge pembayaran: Lunas atau Belum dibayar (DP dan Tempo ikut "Belum dibayar").
+const paymentUsed = (statuses: string[]) =>
+  [
+    ...(statuses.some((x) => x !== 'Paid') ? ['Belum dibayar'] : []),
+    ...(statuses.includes('Paid') ? ['Lunas'] : []),
+  ].join(' / ')
+
+/** "Naik 22% dari Oktober"; kosong bila bulan lalu belum ada nota. */
+const trend = computed(() => {
+  const b = data.value
+  if (!b || b.prevMonthTotal <= 0) return undefined
+  const prev = new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1)
+  const from = monthName(prev.getFullYear(), prev.getMonth() + 1)
+  const pct = Math.round(((b.monthTotal - b.prevMonthTotal) / b.prevMonthTotal) * 100)
+  return pct === 0
+    ? `Sama dengan ${from}`
+    : `${pct > 0 ? 'Naik' : 'Turun'} ${Math.abs(pct)}% dari ${from}`
+})
 
 const info = computed(() => {
   const b = data.value
@@ -22,11 +42,13 @@ const info = computed(() => {
   return [
     ['Alamat', b.address ?? '—'],
     ['Jenis usaha', b.businessType ?? '—'],
+    ['Mode nota', b.modes.map(modeLabel).join(' / ') || '—'],
     [
       'Prefix nomor nota',
       `${b.slipPrefix} · terakhir ${b.slipPrefix}-${String(b.lastSlipNumber).padStart(4, '0')}`,
     ],
     ['Teks penutup', b.footerText ?? '—'],
+    ['Status bayar dipakai', paymentUsed(b.paymentStatuses) || '—'],
   ]
 })
 const card = 'rounded-card border border-border bg-surface p-page'
@@ -66,7 +88,12 @@ const card = 'rounded-card border border-border bg-surface p-page'
         :value="`${data.slipCount} nota`"
         :note="`${data.monthSlipCount} nota bulan ini`"
       />
-      <StatCard compact label="Total nota bulan ini" :value="rupiah(data.monthTotal)" />
+      <StatCard
+        compact
+        label="Total nota bulan ini"
+        :value="rupiah(data.monthTotal)"
+        :note="trend"
+      />
       <StatCard
         compact
         label="Belum dibayar"
@@ -110,6 +137,12 @@ const card = 'rounded-card border border-border bg-surface p-page'
         <div class="flex items-center justify-between text-label">
           <span class="text-text-secondary">Role</span>
           <span class="font-semibold">Owner</span>
+        </div>
+        <div class="flex items-center justify-between text-label">
+          <span class="text-text-secondary">Terakhir login</span>
+          <span class="font-semibold">{{
+            data.ownerLastLoginAt ? lastSeen(data.ownerLastLoginAt) : '—'
+          }}</span>
         </div>
         <AppButton variant="outline" to="/admin/users">Lihat di Daftar Pengguna</AppButton>
         <AppButton

@@ -85,7 +85,7 @@ orderslip-web/
     │   └── auth, unit, item, contact, slip, business, dashboard, admin (.service.ts)
     │
     ├── stores/
-    │   └── auth.store.ts           // user saat ini, role, mustChangePassword, login(), changePassword(), logout()
+    │   └── auth.store.ts           // user saat ini, role, mustChangePassword, login(), changePassword() (menyimpan token baru dari API), logout()
     │
     ├── layouts/
     │   ├── AuthLayout.vue          // halaman login dan ganti password, tanpa menu

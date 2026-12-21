@@ -107,7 +107,7 @@ Cukup 5 tabel. Kolom id dan FK yang ditulis "integer" di bawah dibuat sebagai UU
 | nota\_id | integer (FK) | 12 |
 | barang\_id | integer (FK), null | 4 |
 | nama\_barang | text (salinan) | Tulangan |
-| qty | decimal (1 desimal) | 4.0 |
+| qty | decimal (2 desimal) | 4.0 |
 | satuan | text | kg |
 | harga | integer (salinan) | 95000 |
 | catatan | text | iganya 10 |
@@ -261,12 +261,12 @@ Neon dipilih daripada Supabase karena login sudah ditangani .NET, dan proyek Sup
 
 ## Aturan validasi & perhitungan
 
-Semua uang disimpan sebagai bilangan bulat rupiah; qty disimpan dengan 1 desimal agar tidak ada selisih pembulatan.
+Semua uang disimpan sebagai bilangan bulat rupiah; qty disimpan dengan maksimal 2 desimal agar tidak ada selisih pembulatan.
 
 **Perhitungan**
 
 - Subtotal item = qty × harga (dibulatkan ke rupiah terdekat). Contoh: 0,5 kg Paru × 75.000 = 37.500.
-- Total qty = jumlah semua qty termasuk baris potongan (−1), sama seperti nota contoh: 18,5 − 1 = 17,5.
+- Total qty = jumlah qty baris barang saja (keputusan 7 Des 2026). Baris potongan bersatuan "rp" tidak dihitung, jadi nota contoh: 18,5.
 - Total estimasi = jumlah semua subtotal, termasuk baris potongan yang bernilai negatif.
 - Tidak ada hitungan Sisa: setiap nota dibayar penuh secara cash keesokan harinya, jadi cukup status Belum dibayar / Lunas.
 - Cek dengan nota acuan: 135.000 + 75.000 + 690.000 + 380.000 + 220.000 + 37.500 + 210.000 − 200.000 + 95.000 = **1.642.500**.
@@ -278,7 +278,7 @@ Semua uang disimpan sebagai bilangan bulat rupiah; qty disimpan dengan 1 desimal
 | Nomor WA penerima | Wajib; hanya angka; diawali 62; 10–15 digit setelah dinormalisasi | "Nomor WhatsApp belum benar" |
 | Nama barang | Wajib; maks 40 karakter; tidak boleh sama dengan barang lain | "Nama barang sudah ada" |
 | Harga | Angka ≥ 0; boleh kosong (dianggap 0, tidak masuk estimasi) | - |
-| Qty | > 0; maks 1 desimal; maks 999 | "Jumlah harus lebih dari 0" |
+| Qty | > 0; maks 2 desimal (satuan tanpa desimal: bilangan bulat); maks 100.000 | "Jumlah harus lebih dari 0" |
 | Pesanan | Minimal 1 item sebelum tombol Kirim aktif | Tombol Kirim abu-abu |
 | Potongan | Nilai negatif hanya untuk barang bersatuan "rp" | - |
 
@@ -385,7 +385,7 @@ Urutan yang disarankan, dari yang paling dibutuhkan orang tua:
 
 Checklist pengujian:
 
-- [ ] Input 9 item nota acuan menghasilkan gambar dengan Total 1.642.500 dan Total Qty 17,5, tanpa baris Bayar/Sisa
+- [ ] Input 9 item nota acuan menghasilkan gambar dengan Total 1.642.500 dan Total Qty 18,5 (baris potongan bersatuan rp tidak dihitung), tanpa baris Bayar/Sisa
 - [ ] Gambar nota tajam saat diperbesar di WA (pixelRatio ≥ 3), tidak ada teks terpotong untuk nama barang panjang
 - [ ] Nota dengan banyak item (20+) tetap utuh dalam satu gambar (tinggi gambar menyesuaikan)
 - [ ] Baris catatan ("iganya 10") tampil miring di bawah item yang benar
@@ -400,7 +400,7 @@ Keputusan dan pertanyaan yang masih terbuka:
 
 - Sudah pasti: kop nota = usaha orang tua (penjual soto), penerima = Uki (pedagang daging). Untuk sekarang hanya satu penerima, tapi tabel penerima tetap dibuat agar bisa tambah pedagang lain nanti.
 - Sudah pasti: "Uang" di nota adalah **Daging**, diinput dengan harga per 1 kg (210.000/kg). Di data awal namanya ditulis "Daging".
-- Sudah pasti: "Arisa −200.000" adalah **potongan arisan**. Dibuat sebagai barang bersatuan "rp" dengan qty −1, dan Total Qty mengikuti nota contoh (17,5).
+- Sudah pasti: "Arisa −200.000" adalah **potongan arisan**. Dibuat sebagai barang bersatuan "rp" dengan qty −1, dan tidak ikut Total Qty (keputusan 7 Des 2026), jadi Total Qty nota contoh 18,5.
 - Sudah pasti: nota dikirim malam hari dan dibayar cash keesokan harinya, per nota. Tidak perlu tabel pembayaran; cukup tombol "Tandai lunas" yang mengisi tanggal bayar.
 
 ## Task aplikasi mobile (orderslip-mobile)
@@ -563,7 +563,8 @@ Struktur lengkap ada di `docs/FOLDER_STRUCTURE.md` dan pemetaan desain → kompo
 **Status**
 
 - Semua halaman Owner dan Super admin sudah dibuat dan disamakan dengan desain di desktop, tablet (768), dan HP (390).
-- Belum ada di backend, jadi web menampilkannya sebagai data contoh atau menyembunyikannya: endpoint template usaha, tren bulan lalu dan "Mode nota" / "Status bayar" di Detail Usaha, "Terakhir login" dan "Akun dibuat" pada kartu Pemilik, "dipakai N usaha" di Template. Ditandai komentar `shortcut:` di kode.
+- `GET /api/admin/businesses/{id}` sudah mengirim bulan lalu (`prevMonthTotal`, untuk "Naik 22% dari November"), mode nota dan status bayar yang dipakai (dibaca dari nota usaha itu, bukan pengaturan), dan `ownerLastLoginAt` ("Terakhir login"; kosong "—" bila pemilik belum pernah masuk lewat login).
+- Belum ada di backend, jadi web menyembunyikannya atau menampilkannya sebagai data contoh: "Akun dibuat" pada kartu Pemilik (butuh kolom asal akun di database), endpoint template usaha, dan "dipakai N usaha" di Template. Ditandai komentar `shortcut:` di kode.
 
 ### Deploy
 
